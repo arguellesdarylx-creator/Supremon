@@ -41,7 +41,7 @@ def transform_brock_party(text: str) -> str:
     },
     {
         .iv = 0,
-        .lvl = 8,
+        .lvl = 12,
         .species = SPECIES_CATERPIE,
         .moves = {MOVE_TACKLE, MOVE_STRING_SHOT, MOVE_NONE, MOVE_NONE},
     },
