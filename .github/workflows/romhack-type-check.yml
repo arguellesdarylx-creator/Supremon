@@ -11,19 +11,23 @@ on:
       - ".github/workflows/romhack-type-check.yml"
   workflow_dispatch:
 jobs:
-  type-system:
+  type-system-and-starters:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate the 20-type chart and patcher fixtures
+      - name: Install sprite asset generator dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Run design data and transformation tests
         run: python -m unittest discover -s romhack/tests -v
       - name: Fetch a clean upstream FireRed decompilation
         run: git clone --depth 1 https://github.com/pret/pokefirered.git "$RUNNER_TEMP/pokefirered"
       - name: Apply Supremon type changes to the real decompilation source
         run: python3 romhack/tools/apply_supremon_types.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply starter data, sprite art, and Lumen Town scaffold
+        run: python3 romhack/tools/apply_supremon_starters.py "$RUNNER_TEMP/pokefirered"
       - name: Verify patched source contract
         shell: bash
         run: |
@@ -38,4 +42,11 @@ jobs:
           grep -F '[TYPE_SOUND]    = 0x120' "$RUNNER_TEMP/pokefirered/src/tm_case.c"
           grep -F '[TYPE_COSMIC]   = 0x130' "$RUNNER_TEMP/pokefirered/src/tm_case.c"
           grep -F 'CpuCopy16(sSupremonTypeDiscPalettes' "$RUNNER_TEMP/pokefirered/src/tm_case.c"
+          grep -F '[SPECIES_BULBASAUR] = _("FERNKIT")' "$RUNNER_TEMP/pokefirered/src/data/text/species_names.h"
+          grep -F '[SPECIES_VENUSAUR] = _("SYLVARCH")' "$RUNNER_TEMP/pokefirered/src/data/text/species_names.h"
+          grep -F 'MAP_LUMEN_TOWN' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown/map.json"
+          grep -F 'MAP_AMBERWAY_ROUTE' "$RUNNER_TEMP/pokefirered/data/maps/AmberwayRoute/map.json"
+          grep -F 'LAYOUT_LUMEN_TOWN_RESEARCH_LAB' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_ResearchLab/map.json"
+          test -f "$RUNNER_TEMP/pokefirered/graphics/pokemon/bulbasaur/front.png"
+          test -f "$RUNNER_TEMP/pokefirered/data/layouts/LumenTown/map.bin"
           git -C "$RUNNER_TEMP/pokefirered" diff --check
