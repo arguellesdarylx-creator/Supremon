@@ -645,6 +645,13 @@
       "habitat/encounter data"
     ],
     "content_rule": "Every species must have a distinct silhouette and authored morphology; procedural name variants or palette swaps do not count as new species.",
-    "release_gate": "Do not call the roster complete until all 329 species have unique art, data, cries, encounters, and caught/seen/save/load checks."
+    "release_gate": "Do not call the roster complete until all 329 species have unique art, data, cries, encounters, and caught/seen/save/load checks.",
+    "art_templates_in_first_slice": 17,
+    "first_route_wild_species": [
+      "Pebblit",
+      "Pinwing",
+      "Chirpup"
+    ],
+    "current_status": "17 original first-pass species designs have source art generation and rebranded species data wired by the patcher. The route table offers Pebblit, Pinwing, and Chirpup. This is not the complete 329-species roster, and generated art must pass actual GBA compile/emulator review."
   }
 }
