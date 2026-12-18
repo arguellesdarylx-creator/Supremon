@@ -50,5 +50,6 @@ clean:
 else
 DEPENDS := $(OFILES:.o=.d)
 $(OUTPUT).gba: $(OUTPUT).elf
+$(OUTPUT).elf: $(OFILES) $(LIBGBA)/lib/libgba.a
 -include $(DEPENDS)
 endif
