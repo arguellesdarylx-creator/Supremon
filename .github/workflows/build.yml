@@ -2,18 +2,28 @@ name: Build Supremon GBA ROM
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: devkitPro/gh-actions@v1
-        with:
-          devkitarm: true
-          gba-dev: true
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install devkitPro GBA toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential wget xz-utils
+          wget https://apt.devkitpro.org/install-devkitpro-pacman
+          chmod +x ./install-devkitpro-pacman
+          sudo ./install-devkitpro-pacman
+          sudo dkp-pacman -S --noconfirm gba-dev
+          echo "/opt/devkitpro/devkitARM/bin" >> "$GITHUB_PATH"
+          echo "DEVKITPRO=/opt/devkitpro" >> "$GITHUB_ENV"
+          echo "DEVKITARM=/opt/devkitpro/devkitARM" >> "$GITHUB_ENV"
+          echo "LIBGBA=/opt/devkitpro/libgba" >> "$GITHUB_ENV"
       - name: Build ROM
         run: make
-      - name: Upload ROM
+      - name: Upload ROM artifact
         uses: actions/upload-artifact@v4
         with:
           name: supremon-gba
