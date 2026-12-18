@@ -11,16 +11,21 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Verify GBA toolchain
+      - name: Install GBA development libraries
+        run: |
+          dkp-pacman -Sy --noconfirm gba-dev
+      - name: Verify GBA toolchain and headers
         run: |
           export PATH="$DEVKITARM/bin:$PATH"
           echo "DEVKITPRO=$DEVKITPRO"
           echo "DEVKITARM=$DEVKITARM"
           test -x "$DEVKITARM/bin/arm-none-eabi-gcc"
+          test -f "$DEVKITPRO/libgba/include/gba.h"
           arm-none-eabi-gcc --version
       - name: Build ROM
         run: |
           export PATH="$DEVKITARM/bin:$PATH"
+          export LIBGBA="$DEVKITPRO/libgba"
           make
       - name: Upload ROM artifact
         uses: actions/upload-artifact@v4
