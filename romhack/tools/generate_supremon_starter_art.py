@@ -35,6 +35,25 @@ PAL_B = [
     (192, 146, 101), (47, 140, 151), (104, 205, 194), KEY,
 ]
 
+PAL_P = [
+    (205, 205, 172), (32, 36, 42), (54, 60, 64), (77, 84, 89),
+    (102, 113, 119), (131, 140, 143), (165, 169, 163), (205, 207, 196),
+    (230, 222, 186), (113, 79, 48), (159, 110, 62), (201, 151, 87),
+    (150, 111, 154), (197, 166, 203), (245, 234, 200), KEY,
+]
+PAL_Y = [
+    (205, 205, 172), (28, 34, 45), (54, 63, 73), (84, 92, 99),
+    (125, 144, 157), (170, 189, 192), (219, 217, 188), (238, 225, 177),
+    (247, 240, 209), (110, 73, 48), (158, 99, 57), (197, 143, 71),
+    (74, 124, 166), (115, 181, 211), (226, 243, 239), KEY,
+]
+PAL_I = [
+    (205, 205, 172), (34, 37, 30), (57, 66, 32), (79, 96, 37),
+    (109, 133, 43), (145, 169, 52), (187, 196, 77), (228, 221, 101),
+    (245, 234, 159), (128, 63, 42), (177, 91, 49), (218, 131, 67),
+    (117, 72, 151), (165, 115, 201), (233, 204, 244), KEY,
+]
+
 # Geometry functions use palette entries 1-14 only. The magenta key is reserved
 # for transparent pixels in the FireRed 4bpp conversion pipeline.
 def canvas():
@@ -194,6 +213,114 @@ def water(stage, back, pal):
         ln(d, [(38, 33), (42, 33)], shell, 1)
     return im
 
+def pebble(stage, back, pal):
+    im, d = canvas()
+    o, dark = pal[1], pal[2]
+    stone, mid, light = pal[4], pal[6], pal[8]
+    # Pebble beads and a heavy wedge-shaped tail make a rock mouse silhouette.
+    ell(d, (7, 31, 18, 42), mid, o, 2)
+    ell(d, (4, 25, 15, 32), stone, o, 2)
+    ell(d, (1, 19, 11, 26), light, o, 2)
+    ell(d, (15, 34, 43, 48), stone, o, 2)
+    ell(d, (20, 37, 40, 46), mid, dark, 1)
+    for x in (20, 34):
+        poly(d, [(x, 43), (x + 6, 43), (x + 5, 57), (x + 1, 57)], mid, o, 2)
+    ell(d, (30, 23, 47, 38), stone, o, 2)
+    poly(d, [(34, 26), (32, 19), (38, 24)], light, o, 2)
+    if stage >= 1:
+        ell(d, (13, 29, 48, 49), mid, o, 2)
+        poly(d, [(20, 33), (24, 23), (28, 34)], light, o, 2)
+        poly(d, [(31, 32), (37, 21), (39, 34)], light, o, 2)
+        poly(d, [(41, 33), (48, 27), (47, 37)], light, o, 2)
+        ell(d, (6, 28, 21, 40), light, o, 2)
+        ln(d, [(9, 36), (15, 33), (20, 37)], stone, 2)
+    if back:
+        ell(d, (28, 25, 47, 39), mid, o, 2)
+        poly(d, [(30, 30), (35, 25), (38, 32)], light, dark, 1)
+        ell(d, (23, 38, 32, 44), dark, mid, 1)
+    else:
+        eye(d, 40, 28, pal)
+        poly(d, [(44, 33), (51, 35), (44, 37)], light, o, 1)
+        ln(d, [(37, 36), (42, 36)], dark, 1)
+    return im
+
+def windbird(stage, back, pal):
+    im, d = canvas()
+    o, dark = pal[1], pal[2]
+    wing, mid, cream = pal[4], pal[6], pal[8]
+    brown, gold = pal[10], pal[11]
+    # Each evolution grows a wider swept wing and a more dramatic feather crest.
+    ell(d, (22, 31, 43, 47), mid, o, 2)
+    ell(d, (30, 18, 46, 35), cream, o, 2)
+    poly(d, [(32, 21), (29, 12), (35, 18)], brown, o, 1)
+    poly(d, [(40, 20), (44, 12), (44, 22)], gold, o, 1)
+    poly(d, [(23, 34), (9, 29), (15, 38)], wing, o, 2)
+    poly(d, [(29, 39), (15, 47), (26, 46)], cream, o, 1)
+    if stage >= 1:
+        poly(d, [(28, 34), (14, 25), (8, 18), (22, 22), (33, 30)], wing, o, 2)
+        poly(d, [(36, 34), (46, 26), (54, 19), (49, 31), (40, 39)], wing, o, 2)
+        poly(d, [(11, 20), (18, 23), (24, 29)], cream, o, 1)
+        poly(d, [(49, 22), (43, 28), (39, 32)], cream, o, 1)
+        poly(d, [(21, 43), (12, 54), (27, 48)], brown, o, 2)
+    if stage >= 2:
+        poly(d, [(29, 30), (15, 20), (6, 8), (22, 14), (34, 24)], wing, o, 2)
+        poly(d, [(38, 29), (49, 17), (59, 8), (53, 25), (42, 36)], wing, o, 2)
+        poly(d, [(17, 16), (26, 22), (32, 29)], cream, o, 1)
+        poly(d, [(52, 16), (44, 24), (40, 30)], cream, o, 1)
+        poly(d, [(29, 21), (25, 9), (33, 16), (40, 5), (42, 20)], gold, o, 2)
+        ln(d, [(15, 43), (8, 50), (5, 46)], brown, 3)
+    if back:
+        ell(d, (29, 19, 47, 35), wing, o, 2)
+        ln(d, [(33, 23), (40, 30), (44, 23)], cream, 2)
+        poly(d, [(30, 36), (23, 42), (34, 44)], brown, o, 1)
+    else:
+        eye(d, 40, 25, pal)
+        poly(d, [(45, 29), (53, 32), (45, 34)], gold, o, 1)
+    return im
+
+def chirpbug(stage, back, pal):
+    im, d = canvas()
+    o, dark = pal[1], pal[2]
+    green, leaf, light = pal[4], pal[6], pal[8]
+    orange, purple = pal[10], pal[13]
+    if stage == 1:
+        # The cocoon is a tapered shell with sound-rings etched into its plates.
+        poly(d, [(22, 53), (17, 42), (19, 25), (27, 14), (39, 16), (46, 29), (45, 43), (37, 54)], green, o, 2)
+        for y in (26, 33, 40, 47):
+            ln(d, [(20, y), (42, y)], leaf if y % 2 else light, 2)
+        poly(d, [(28, 20), (31, 15), (34, 20)], purple, o, 1)
+        ell(d, (28, 30, 37, 39), orange, o, 1)
+    elif stage == 0:
+        # Segmented larva with a bright antenna and a six-note body rhythm.
+        for x, y in ((14, 41), (23, 39), (32, 36), (40, 32)):
+            ell(d, (x, y, x + 12, y + 13), green if x % 2 else leaf, o, 2)
+        ell(d, (36, 23, 49, 35), leaf, o, 2)
+        poly(d, [(39, 24), (38, 15), (44, 21)], purple, o, 1)
+        poly(d, [(44, 24), (49, 16), (48, 25)], orange, o, 1)
+        for x in (18, 29, 39):
+            poly(d, [(x, 46), (x + 4, 46), (x + 5, 52), (x + 1, 52)], dark, o, 1)
+    else:
+        # Final form has four patterned wings, antennae, and visible sound waves.
+        ell(d, (29, 28, 38, 43), orange, o, 2)
+        poly(d, [(31, 33), (19, 19), (7, 17), (12, 31), (25, 38)], green, o, 2)
+        poly(d, [(35, 33), (47, 19), (59, 17), (54, 31), (41, 38)], green, o, 2)
+        poly(d, [(29, 36), (16, 39), (10, 51), (27, 48)], leaf, o, 2)
+        poly(d, [(37, 36), (50, 39), (56, 51), (39, 48)], leaf, o, 2)
+        for x, y in ((16, 26), (49, 26), (19, 43), (46, 43)):
+            ell(d, (x, y, x + 4, y + 4), purple, light, 1)
+        ln(d, [(31, 28), (27, 20), (23, 17)], o, 2)
+        ln(d, [(36, 28), (41, 20), (45, 17)], o, 2)
+        ln(d, [(6, 9), (10, 7), (14, 9)], purple, 2)
+        ln(d, [(51, 9), (55, 7), (59, 9)], purple, 2)
+    if back:
+        ell(d, (28, 29, 39, 43), purple, o, 1)
+        if stage == 2:
+            ln(d, [(13, 25), (20, 29), (25, 34)], light, 2)
+            ln(d, [(52, 25), (45, 29), (40, 34)], light, 2)
+    else:
+        eye(d, 42, 27, pal)
+    return im
+
 SPECIES = [
     ("bulbasaur", "FERNKIT", "G", 0, fern),
     ("ivysaur", "THORNYR", "G", 1, fern),
@@ -204,8 +331,16 @@ SPECIES = [
     ("squirtle", "TIDERIN", "B", 0, water),
     ("wartortle", "RILLUME", "B", 1, water),
     ("blastoise", "THALASSENT", "B", 2, water),
+    ("rattata", "PEBBLIT", "P", 0, pebble),
+    ("raticate", "GRITUSK", "P", 1, pebble),
+    ("pidgey", "PINWING", "Y", 0, windbird),
+    ("pidgeotto", "GUSTERN", "Y", 1, windbird),
+    ("pidgeot", "GALEHART", "Y", 2, windbird),
+    ("caterpie", "CHIRPUP", "I", 0, chirpbug),
+    ("metapod", "CRESCOON", "I", 1, chirpbug),
+    ("butterfree", "HARMONWING", "I", 2, chirpbug),
 ]
-PALS = {"G": PAL_G, "R": PAL_R, "B": PAL_B}
+PALS = {"G": PAL_G, "R": PAL_R, "B": PAL_B, "P": PAL_P, "Y": PAL_Y, "I": PAL_I}
 
 def to_jasc(pal):
     lines = ["JASC-PAL", "0100", "16"]
