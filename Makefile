@@ -15,10 +15,12 @@ DATA := data
 INCLUDES := include
 LIBGBA := $(DEVKITPRO)/libgba
 ARCH := -mthumb -mthumb-interwork
-CFLAGS := -g -Wall -O2 $(ARCH)
-CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
+# Use recursive expansion so the INCLUDE value exported by the parent make
+# is still applied when this Makefile is re-read from the build/ directory.
+CFLAGS = -g -Wall -O2 $(ARCH) $(INCLUDE)
+CXXFLAGS = $(CFLAGS) -fno-rtti -fno-exceptions
 LDFLAGS := -g $(ARCH) -Wl,-Map,$(notdir $*).map
-LIBS :=
+LIBS := -lgba
 LIBDIRS :=
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
@@ -29,6 +31,7 @@ CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 OFILES := $(CFILES:.c=.o)
 export OFILES := $(OFILES)
 export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(LIBGBA)/include
+export LIBPATHS := -L$(LIBGBA)/lib
 .PHONY: all clean
 all: $(BUILD)
 $(BUILD):
