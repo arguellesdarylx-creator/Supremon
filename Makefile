@@ -13,6 +13,7 @@ BUILD := build
 SOURCES := source
 DATA := data
 INCLUDES := include
+LIBGBA := $(DEVKITPRO)/libgba
 ARCH := -mthumb -mthumb-interwork
 CFLAGS := -g -Wall -O2 $(ARCH)
 CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
@@ -39,6 +40,5 @@ clean:
 else
 DEPENDS := $(OFILES:.o=.d)
 $(OUTPUT).gba: $(OUTPUT).elf
-$(OUTPUT).elf: $(OFILES)
 -include $(DEPENDS)
 endif
