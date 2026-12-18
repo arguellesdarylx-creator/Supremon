@@ -107,20 +107,50 @@ static void pond(int x, int y) {
     rect(x+5,y+2,5,2,RGB5(6,14,5));
 }
 static void player(int x, int y, int step) {
-    /* Original 12x16 trainer sprite, front-facing, tiny walk animation. */
-    rect(x-5,y+12,11,3,RGB5(6,13,7)); /* shadow */
+    /* Original Supremon trainer: red cap, dark hair, red jacket, backpack and blue trousers.
+       A classic monster-catching hero silhouette, drawn from scratch rather than copied sprite art. */
+    rect(x-6,y+12,12,3,RGB5(5,11,5)); /* ground shadow */
+
+    /* Head, ears and dark hair */
     rect(x-4,y-5,8,7,RGB5(25,18,12));
-    rect(x-5,y-7,10,4,RGB5(5,8,17)); /* cap */
-    rect(x-4,y-9,8,3,RGB5(5,8,17));
-    putPixel(x-2,y-2,RGB5(2,3,4)); putPixel(x+2,y-2,RGB5(2,3,4));
-    rect(x-5,y+2,10,7,RGB5(6,13,27));
-    rect(x-4,y+3,8,2,RGB5(9,18,31));
-    rect(x-7,y+3,2,6,RGB5(25,18,12));
-    rect(x+5,y+3,2,6,RGB5(25,18,12));
-    rect(x-4,y+9,3,4,RGB5(22,17,12));
-    rect(x+1,y+9,3,4,RGB5(22,17,12));
-    if (step) { putPixel(x-3,y+13,RGB5(2,3,5)); putPixel(x+3,y+12,RGB5(2,3,5)); }
-    else { putPixel(x-3,y+12,RGB5(2,3,5)); putPixel(x+3,y+13,RGB5(2,3,5)); }
+    rect(x-5,y-4,2,4,RGB5(25,18,12));
+    rect(x+3,y-4,2,4,RGB5(25,18,12));
+    rect(x-4,y-6,8,3,RGB5(3,4,7));
+    putPixel(x-3,y-2,RGB5(2,3,4));
+    putPixel(x+2,y-2,RGB5(2,3,4));
+
+    /* Signature red cap with pale front panel and dark brim */
+    rect(x-6,y-9,12,4,RGB5(24,5,6));
+    rect(x-4,y-10,8,2,RGB5(24,5,6));
+    rect(x-2,y-8,4,2,RGB5(27,27,23));
+    rect(x-7,y-6,14,2,RGB5(12,4,5));
+
+    /* Red jacket, dark collar and light shirt detail */
+    rect(x-5,y-4,10,3,RGB5(20,5,6));
+    rect(x-6,y-1,12,7,RGB5(23,6,7));
+    rect(x-2,y-1,4,6,RGB5(27,25,20));
+    line(x,y,x,y+4,RGB5(8,8,10));
+    putPixel(x-4,y+1,RGB5(28,12,10));
+    putPixel(x+4,y+1,RGB5(28,12,10));
+
+    /* Backpack straps and small golden pack peeking over shoulders */
+    rect(x-7,y-1,2,6,RGB5(23,15,5));
+    rect(x+5,y-1,2,6,RGB5(23,15,5));
+    rect(x-7,y+1,2,4,RGB5(19,11,4));
+
+    /* Blue trousers and separate dark shoes, animated stride */
+    rect(x-4,y+6,8,4,RGB5(5,10,25));
+    rect(x-4,y+9,3,4,RGB5(5,10,25));
+    rect(x+1,y+9,3,4,RGB5(5,10,25));
+    if (step) {
+        rect(x-5,y+12,4,2,RGB5(3,3,5));
+        rect(x+2,y+12,4,2,RGB5(3,3,5));
+        putPixel(x-4,y+11,RGB5(25,18,12));
+    } else {
+        rect(x-4,y+12,4,2,RGB5(3,3,5));
+        rect(x+1,y+12,4,2,RGB5(3,3,5));
+        putPixel(x+3,y+11,RGB5(25,18,12));
+    }
 }
 static void npc(int x, int y, int coat) {
     rect(x-4,y+10,9,2,RGB5(6,13,7));
