@@ -660,8 +660,24 @@
     "starter_area": "Lumen Town, Research Lab, and Amberway Route are registered using temporary existing FireRed map/layout templates",
     "species": "17 species have first-pass original art and species data; three early-route species are configured in the wild encounter table; actual in-game catch test pending",
     "gym_progress": "Gym 1 Verdant Garden is wired into map, script, trainer, party, reward and warp data using a temporary Pewter Gym layout clone",
-    "ferries": "design only; no ferry maps/events connected yet",
+    "ferries": "Prototype shellwind loop wired in maps/scripts: Lumen Town captain requires Badge 1 for the first playable slice, Lumen Harbor sails to Amberport, Amberport returns to Lumen Town. Uses existing FireRed harbor layout as a temporary scaffold; final progression gate is planned after Badge 4.",
     "full_roster": "329 target; only 17 species in first slice",
     "rom_build": "not done; clean baserom not available in runtime, and CI is currently source/asset transformation checks rather than a compiled GBA ROM"
+  },
+  "ferry_prototype": {
+    "name": "Shellwind Ferry",
+    "route": [
+      "LumenTown",
+      "LumenHarbor",
+      "Amberport",
+      "LumenTown"
+    ],
+    "unlock_badge_for_vertical_slice": 1,
+    "intended_final_unlock_badge": 4,
+    "maps": [
+      "LumenHarbor",
+      "Amberport"
+    ],
+    "status": "Script/map data patch implemented; actual GBA compile and emulator journey test pending."
   }
 }
