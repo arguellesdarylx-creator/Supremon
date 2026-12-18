@@ -30,6 +30,8 @@ jobs:
         run: python3 romhack/tools/apply_supremon_starters.py "$RUNNER_TEMP/pokefirered"
       - name: Apply Hazel's Verdant Garden first gym
         run: python3 romhack/tools/apply_supremon_gym.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply Shellwind ferry loop between Lumen Harbor and Amberport
+        run: python3 romhack/tools/apply_supremon_ferries.py "$RUNNER_TEMP/pokefirered"
       - name: Verify patched source contract
         shell: bash
         run: |
@@ -68,4 +70,13 @@ jobs:
           grep -F 'VERDANTBADGE' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/text.inc"
           grep -F 'LumenTown_VerdantGarden/scripts.inc' "$RUNNER_TEMP/pokefirered/data/event_scripts.s"
           test -f "$RUNNER_TEMP/pokefirered/data/layouts/VerdantGarden/map.bin"
+          grep -F 'MAP_LUMEN_HARBOR' "$RUNNER_TEMP/pokefirered/data/maps/LumenHarbor/map.json"
+          grep -F 'MAP_AMBERPORT' "$RUNNER_TEMP/pokefirered/data/maps/Amberport/map.json"
+          grep -F 'Amberport' "$RUNNER_TEMP/pokefirered/data/maps/map_groups.json"
+          grep -F 'LumenHarbor' "$RUNNER_TEMP/pokefirered/data/maps/map_groups.json"
+          grep -F 'goto_if_unset FLAG_BADGE01_GET, LumenTown_EventScript_FerryLocked' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown/scripts.inc"
+          grep -F 'warp MAP_AMBERPORT, 8, 4' "$RUNNER_TEMP/pokefirered/data/maps/LumenHarbor/scripts.inc"
+          grep -F 'warp MAP_LUMEN_TOWN, 10, 15' "$RUNNER_TEMP/pokefirered/data/maps/Amberport/scripts.inc"
+          grep -F 'VEYRA ISLES' "$RUNNER_TEMP/pokefirered/data/maps/LumenHarbor/text.inc"
+          grep -F 'data/maps/Amberport/scripts.inc' "$RUNNER_TEMP/pokefirered/data/event_scripts.s"
           git -C "$RUNNER_TEMP/pokefirered" diff --check
