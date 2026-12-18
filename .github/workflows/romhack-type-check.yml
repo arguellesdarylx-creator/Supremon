@@ -28,54 +28,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Eq '^#define TYPE_LIGHT +18"$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -Eq '^#define TYPE_SOUND +19"$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -Eq '^#define TYPE_COSMIC +20"$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
-          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          git -C "$RUNNER_TEMP/pokefirered" diff --check
- "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_SOUND           19' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_COSMIC          20' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
-          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          git -C "$RUNNER_TEMP/pokefirered" diff --check
- "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_COSMIC          20' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
-          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          git -C "$RUNNER_TEMP/pokefirered" diff --check
- "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_SOUND           19' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_COSMIC          20' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
-          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          git -C "$RUNNER_TEMP/pokefirered" diff --check
- "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
-          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          git -C "$RUNNER_TEMP/pokefirered" diff --check
- "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_SOUND           19' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_COSMIC          20' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
-          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          git -C "$RUNNER_TEMP/pokefirered" diff --check
- "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_COSMIC          20' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
-          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
-          git -C "$RUNNER_TEMP/pokefirered" diff --check
- "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_SOUND           19' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
-          grep -F '#define TYPE_COSMIC          20' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
+          grep -Eq '^#define TYPE_LIGHT +18$' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
+          grep -Eq '^#define TYPE_SOUND +19$' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
+          grep -Eq '^#define TYPE_COSMIC +20$' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
           grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
           grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
           grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
