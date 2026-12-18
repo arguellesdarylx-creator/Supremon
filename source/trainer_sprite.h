@@ -1,5 +1,5 @@
-/* Supremon trainer: front-facing red-cap adventurer, 16x24 indexed pixel art.
-   * Index 0 is transparent. Keep the silhouette readable at native GBA scale. */
+/* Supremon trainer: front-facing red-cap trainer, 16x24 indexed pixel art.
+   * Palette matches the original red, black and white outfit. */
 #define TRAINER_W 16
 #define TRAINER_H 24
 static const unsigned short trainerPalette[16] = {
@@ -13,9 +13,9 @@ static const unsigned short trainerPalette[16] = {
     RGB5(21,21,22), /* pale trim */
     RGB5(30,29,25), /* shirt / cap white */
     RGB5(26,5,7),   /* cap red */
-    RGB5(5,19,29),  /* jacket blue */
-    RGB5(3,10,20),  /* jacket shadow */
-    RGB5(11,24,28), /* teal accent */
+    RGB5(24,4,7),   /* red jacket */
+    RGB5(3,4,7),    /* black outfit shadow */
+    RGB5(27,26,23), /* white outfit accents */
     RGB5(2,3,5),    /* deepest outline */
     RGB5(31,31,29), /* highlight */
     RGB5(31,10,12)  /* red highlight */
