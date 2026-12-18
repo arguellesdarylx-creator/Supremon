@@ -49,7 +49,7 @@ static void drawPlayer(int x, int y) {
     fillRect(x-4,y-11,8,4,RGB5(3,3,5));
 }
 static void drawScene(int px, int py) {
-    fillScreen(RGB5(9,24,10));
+    fillRect(0, 0, SCREEN_W, SCREEN_H, RGB5(9,24,10));
     // Meadow and winding path
     fillRect(0,65,240,95,RGB5(12,26,10));
     fillRect(0,102,240,31,RGB5(22,18,11));
