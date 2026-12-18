@@ -61,16 +61,16 @@ jobs:
         run: python3 romhack/tools/apply_supremon_gym.py "$RUNNER_TEMP/pokefirered"
       - name: Apply Shellwind ferry prototype
         run: python3 romhack/tools/apply_supremon_ferries.py "$RUNNER_TEMP/pokefirered"
-      - name: Require private FireRed USA v1.0 base ROM
+      - name: Download private FireRed USA v1.0 base ROM
         env:
-          SUPREMON_BASEROM_B64: ${{ secrets.SUPREMON_BASEROM_B64 }}
+          SUPREMON_BASEROM_URL: ${{ secrets.SUPREMON_BASEROM_URL }}
         run: |
           set -euo pipefail
-          if [ -z "${SUPREMON_BASEROM_B64:-}" ]; then
-            echo "::error::Missing repository Actions secret SUPREMON_BASEROM_B64. Add a base64-encoded copy of your legally obtained FireRed USA v1.0 (BPRE) ROM in Settings > Secrets and variables > Actions. The ROM must not be committed to the repository."
+          if [ -z "${SUPREMON_BASEROM_URL:-}" ]; then
+            echo "::error::Missing repository Actions secret SUPREMON_BASEROM_URL. Add a private, temporary download URL for your legally obtained FireRed USA v1.0 (BPRE) ROM in Settings > Secrets and variables > Actions. GitHub secrets are too small for a 16 MiB base ROM, so do not use base64 content here. Never commit the ROM to the repository."
             exit 1
           fi
-          printf '%s' "$SUPREMON_BASEROM_B64" | base64 --decode > "$RUNNER_TEMP/pokefirered/baserom.gba"
+          curl --fail --location --silent --show-error "$SUPREMON_BASEROM_URL" --output "$RUNNER_TEMP/pokefirered/baserom.gba"
           test "$(stat -c%s "$RUNNER_TEMP/pokefirered/baserom.gba")" -eq 16777216
       - name: Build patched FireRed ROM
         working-directory: ${{ runner.temp }}/pokefirered
