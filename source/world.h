@@ -1,0 +1,110 @@
+/* SUPREMON: Shards of Destiny. Original Aurelia region world graph.
+   Five-by-five screen map; neighbor links are reciprocal and traversable. */
+#ifndef SUPREMON_WORLD_H
+#define SUPREMON_WORLD_H
+
+#define WORLD_MAP_COUNT 25
+
+enum {
+    MAP_CRYSTAL_LAKE = 0,
+    MAP_MOONSHARD_FOREST,
+    MAP_SKYGLASS_RUINS,
+    MAP_HIGHVALE_CITY,
+    MAP_FROSTFANG_PEAK,
+    MAP_PEBBLEBROOK_VILLAGE,
+    MAP_PETALWOOD_GROVE,
+    MAP_WINDMILL_RISE,
+    MAP_EMBERPASS,
+    MAP_SUNSPIRE_SHRINE,
+    MAP_WHISPER_GROVE,
+    MAP_ROUTE1_MEADOWPATH,
+    MAP_SUNFIELD_CROSSING,
+    MAP_TIDEGLASS_COAST,
+    MAP_SALTGLASS_BEACH,
+    MAP_MOONLIT_MARSH,
+    MAP_LUMEN_TOWN,
+    MAP_AMBERWAY,
+    MAP_ASHEN_CRATER,
+    MAP_CINDER_WASTES,
+    MAP_MOSSBELL_HOLLOW,
+    MAP_FERNROOT_VALE,
+    MAP_DUSKFEN_TRAIL,
+    MAP_MAGMA_CAVES,
+    MAP_STARFALL_OBSERVATORY
+};
+
+enum {
+    BIOME_MEADOW = 0,
+    BIOME_FOREST,
+    BIOME_COAST,
+    BIOME_STONE,
+    BIOME_HOT,
+    BIOME_SNOW,
+    BIOME_MARSH,
+    BIOME_CITY,
+    BIOME_CAVE
+};
+
+enum {
+    HABITAT_MEADOW = 0,
+    HABITAT_FOREST,
+    HABITAT_WATER,
+    HABITAT_ROCK,
+    HABITAT_HOT,
+    HABITAT_SNOW,
+    HABITAT_MARSH,
+    HABITAT_SKY,
+    HABITAT_CAVE,
+    HABITAT_COUNT
+};
+
+typedef struct {
+    const char *name;
+    signed char north, east, south, west;
+    unsigned char biome;
+    unsigned char habitat;
+    unsigned char landmark;
+} WorldMap;
+
+static const WorldMap worldMaps[WORLD_MAP_COUNT] = {
+    /*  0 */ {"CRYSTAL LAKE",       -1,  1,  5, -1, BIOME_COAST,  HABITAT_WATER,  0},
+    /*  1 */ {"MOONSHARD FOREST",   -1,  2,  6,  0, BIOME_FOREST, HABITAT_FOREST, 1},
+    /*  2 */ {"SKYGLASS RUINS",     -1,  3,  7,  1, BIOME_STONE,  HABITAT_SKY,    2},
+    /*  3 */ {"HIGHVALE CITY",      -1,  4,  8,  2, BIOME_CITY,   HABITAT_SKY,    3},
+    /*  4 */ {"FROSTFANG PEAK",     -1, -1,  9,  3, BIOME_SNOW,   HABITAT_SNOW,   4},
+    /*  5 */ {"PEBBLEBROOK",         0,  6, 10, -1, BIOME_CITY,   HABITAT_MEADOW, 5},
+    /*  6 */ {"PETALWOOD GROVE",     1,  7, 11,  5, BIOME_FOREST, HABITAT_FOREST, 6},
+    /*  7 */ {"WINDMILL RISE",       2,  8, 12,  6, BIOME_MEADOW, HABITAT_MEADOW, 7},
+    /*  8 */ {"EMBERPASS",           3,  9, 13,  7, BIOME_HOT,    HABITAT_HOT,    8},
+    /*  9 */ {"SUNSPIRE SHRINE",     4, -1, 14,  8, BIOME_STONE,  HABITAT_SKY,    9},
+    /* 10 */ {"WHISPER GROVE",       5, 11, 15, -1, BIOME_FOREST, HABITAT_FOREST,10},
+    /* 11 */ {"ROUTE 1 MEADOWPATH",  6, 12, 16, 10, BIOME_MEADOW, HABITAT_MEADOW,11},
+    /* 12 */ {"SUNFIELD CROSSING",   7, 13, 17, 11, BIOME_MEADOW, HABITAT_MEADOW,12},
+    /* 13 */ {"TIDEGLASS COAST",     8, 14, 18, 12, BIOME_COAST,  HABITAT_WATER, 13},
+    /* 14 */ {"SALTGLASS BEACH",     9, -1, 19, 13, BIOME_COAST,  HABITAT_WATER, 14},
+    /* 15 */ {"MOONLIT MARSH",      10, 16, 20, -1, BIOME_MARSH,  HABITAT_MARSH,15},
+    /* 16 */ {"LUMEN TOWN",         11, 17, 21, 15, BIOME_CITY,   HABITAT_MEADOW,16},
+    /* 17 */ {"AMBERWAY",           12, 18, 22, 16, BIOME_MEADOW, HABITAT_MEADOW,17},
+    /* 18 */ {"ASHEN CRATER",       13, 19, 23, 17, BIOME_HOT,    HABITAT_HOT,   18},
+    /* 19 */ {"CINDER WASTES",      14, -1, 24, 18, BIOME_HOT,    HABITAT_HOT,   19},
+    /* 20 */ {"MOSSBELL HOLLOW",    15, 21, -1, -1, BIOME_MARSH,  HABITAT_MARSH,20},
+    /* 21 */ {"FERNROOT VALE",      16, 22, -1, 20, BIOME_FOREST, HABITAT_FOREST,21},
+    /* 22 */ {"DUSKFEN TRAIL",      17, 23, -1, 21, BIOME_MARSH,  HABITAT_MARSH,22},
+    /* 23 */ {"MAGMA CAVES",        18, 24, -1, 22, BIOME_CAVE,   HABITAT_CAVE,  23},
+    /* 24 */ {"STARFALL OBSERVATORY",19, -1, -1, 23, BIOME_STONE, HABITAT_SKY,   24}
+};
+
+/* Cell indices for the SELECT world-map screen. 0..24 are all reachable areas. */
+static const unsigned char worldGrid[5][5] = {
+    {MAP_CRYSTAL_LAKE, MAP_MOONSHARD_FOREST, MAP_SKYGLASS_RUINS,
+     MAP_HIGHVALE_CITY, MAP_FROSTFANG_PEAK},
+    {MAP_PEBBLEBROOK_VILLAGE, MAP_PETALWOOD_GROVE, MAP_WINDMILL_RISE,
+     MAP_EMBERPASS, MAP_SUNSPIRE_SHRINE},
+    {MAP_WHISPER_GROVE, MAP_ROUTE1_MEADOWPATH, MAP_SUNFIELD_CROSSING,
+     MAP_TIDEGLASS_COAST, MAP_SALTGLASS_BEACH},
+    {MAP_MOONLIT_MARSH, MAP_LUMEN_TOWN, MAP_AMBERWAY,
+     MAP_ASHEN_CRATER, MAP_CINDER_WASTES},
+    {MAP_MOSSBELL_HOLLOW, MAP_FERNROOT_VALE, MAP_DUSKFEN_TRAIL,
+     MAP_MAGMA_CAVES, MAP_STARFALL_OBSERVATORY}
+};
+#endif
