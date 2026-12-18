@@ -6,8 +6,8 @@
 #define H 160
 #define TILE 8
 
-/* Render the complete scene in EWRAM, never directly into visible VRAM. */
-static u16 backBuffer[H][W];
+/* A Mode 3 frame is 76,800 bytes. Keep it in EWRAM, not the tiny IWRAM. */
+static u16 backBuffer[H][W] __attribute__((section(".ewram"), aligned(4)));
 
 static void rect(int x, int y, int w, int h, u16 c) {
     int yy, xx;
@@ -21,7 +21,7 @@ static void putPixel(int x, int y, u16 c) {
 }
 static void line(int x0, int y0, int x1, int y1, u16 c) {
     int dx = x1 > x0 ? x1-x0 : x0-x1, sx = x0 < x1 ? 1 : -1;
-    int dy = y1 > y0 ? y0-y1 : y1-y0, sy = y0 < y1 ? 1 : -1;
+    int dy = y0 > y1 ? y1-y0 : y0-y1, sy = y0 < y1 ? 1 : -1;
     int err = dx + dy;
     for (;;) {
         putPixel(x0, y0, c);
@@ -39,7 +39,6 @@ static const u16 terrainPalette[16] = {
     RGB5(28,28,26), RGB5(4,14,25), RGB5(13,25,31), RGB5(31,12,20),
     RGB5(31,28,13), RGB5(31,31,28), RGB5(24,12,31), RGB5(5,18,7)
 };
-/* Draw a real reusable 8x8 terrain tile from indexed pixel data. */
 static void drawTerrainTile(int tx, int ty, int tileId) {
     int x = tx * TILE, y = ty * TILE, xx, yy;
     if (tileId < 0 || tileId >= TERRAIN_TILE_COUNT) tileId = 0;
@@ -60,7 +59,6 @@ static void path(int x, int y, int w, int h) {
     int tx, ty, xx, yy, sx, sy, tileId;
     int startX = x / TILE, startY = y / TILE;
     int endX = (x + w + TILE - 1) / TILE, endY = (y + h + TILE - 1) / TILE;
-    /* Tile the path, clipping edge tiles to the exact original path bounds. */
     for (ty = startY; ty < endY; ++ty) {
         for (tx = startX; tx < endX; ++tx) {
             tileId = ((tx + ty) % 7 == 0) ? 3 : 2;
@@ -75,7 +73,6 @@ static void path(int x, int y, int w, int h) {
     }
 }
 static void tree(int x, int y) {
-    /* shadow, trunk, layered original canopy */
     rect(x+5, y+17, 10, 12, RGB5(6,13,5));
     rect(x+8, y+15, 5, 14, RGB5(17,10,4));
     rect(x+3, y+7, 15, 14, RGB5(2,15,6));
@@ -86,18 +83,15 @@ static void tree(int x, int y) {
 }
 static void building(int x, int y, int w, int wallH, int roofType) {
     int i;
-    /* foundation and timber frame */
     rect(x+2, y+wallH+4, w-4, 4, RGB5(7,12,7));
     rect(x, y+10, w, wallH, RGB5(25,22,15));
     rect(x+3, y+13, w-6, wallH-4, RGB5(29,26,19));
-    /* roof with eaves and alternating shingle bands */
     rect(x-3, y+6, w+6, 8, RGB5(12,5,7));
     rect(x, y+2, w, 10, roofType ? RGB5(17,7,8) : RGB5(20,8,7));
     for (i=4; i<w-3; i+=7) {
         line(x+i, y+3, x+i-2, y+10, roofType ? RGB5(24,10,10) : RGB5(26,12,9));
         putPixel(x+i+1, y+6, RGB5(9,4,6));
     }
-    /* doorway, threshold, windows */
     rect(x+w/2-4, y+wallH-1, 8, 13, RGB5(12,7,5));
     rect(x+w/2-2, y+wallH+2, 4, 8, RGB5(18,11,6));
     rect(x+6, y+17, 8, 7, RGB5(5,17,24));
@@ -125,7 +119,6 @@ static void pond(int x, int y) {
 static void player(int x, int y, int step) {
     int sx, sy;
     (void)step;
-    /* Render the approved red-cap trainer art as a real transparent 16x24 sprite. */
     for (sy = 0; sy < TRAINER_H; ++sy) {
         for (sx = 0; sx < TRAINER_W; ++sx) {
             unsigned char index = trainerPixels[sy][sx];
@@ -145,7 +138,6 @@ static void npc(int x, int y, int coat) {
     rect(x-3,y+8,2,3,RGB5(4,5,8)); rect(x+1,y+8,2,3,RGB5(4,5,8));
 }
 static int blocked(int x, int y) {
-    /* Building footprints, trees and pond are solid. */
     if (x < 5 || x > W-5 || y < 10 || y > H-5) return 1;
     if (y < 56 && ((x > 12 && x < 68) || (x > 78 && x < 134) ||
                    (x > 144 && x < 202))) return 1;
@@ -157,39 +149,32 @@ static int blocked(int x, int y) {
 }
 static void drawTown(int px, int py, int frame) {
     ground();
-    /* Main avenue and branch paths connect each doorway to the plaza. */
     path(0, 105, W, 18);
     path(108, 45, 18, 76);
     path(30, 40, 18, 72);
     path(30, 73, 178, 13);
-    /* small plaza and garden borders */
     rect(70,73,38,20,RGB5(10,21,8));
     rect(72,75,34,16,RGB5(14,25,10));
     rect(76,78,26,10,RGB5(17,27,12));
-    /* Town buildings: home, research lab, healing house, supply shop. */
     building(17,14,48,25,0);
     building(82,14,48,25,1);
     building(17,55,48,25,1);
     building(145,55,48,25,0);
-    /* Colored original roof crests identify services visually. */
     rect(35,16,12,3,RGB5(25,20,13));
     rect(99,16,13,3,RGB5(8,23,30));
     rect(34,57,13,3,RGB5(24,24,26));
     rect(162,57,13,3,RGB5(27,20,8));
-    /* fences, hedges, trees, pond, sign and flowers */
     rect(70,35,4,21,RGB5(5,17,7)); rect(74,35,4,21,RGB5(5,17,7));
     tree(4,46); tree(207,17); tree(216,49);
     tree(4,123); tree(218,125); tree(62,126); tree(150,128);
     pond(183,89);
     sign(83,91,RGB5(24,19,9));
     sign(53,95,RGB5(10,22,27));
-    /* garden stepping stones and flower clusters */
     rect(24,89,3,3,RGB5(25,23,17)); rect(32,89,3,3,RGB5(25,23,17));
     putPixel(13,91,RGB5(31,10,20)); putPixel(15,94,RGB5(31,27,10));
     putPixel(68,111,RGB5(31,10,20)); putPixel(71,114,RGB5(31,27,10));
     putPixel(136,91,RGB5(31,10,20)); putPixel(139,94,RGB5(31,27,10));
     putPixel(200,112,RGB5(31,10,20)); putPixel(203,115,RGB5(31,27,10));
-    /* two townsfolk wandering the square */
     npc(91,111,RGB5(25,10,15));
     npc(160,99,RGB5(8,20,12));
     player(px,py,frame);
@@ -211,10 +196,9 @@ int main(void) {
         }
         if (!blocked(nx, ny)) { px = nx; py = ny; }
         if (++tick >= 8) { tick = 0; frame ^= 1; }
-        /* Paint off-screen while the previous complete frame remains visible.
-           Copy the finished frame to VRAM only during VBlank. */
         drawTown(px, py, frame);
         VBlankIntrWait();
+        /* DMA count in Mode 3 is halfwords: 240*160 = 38,400 units. */
         REG_DMA3SAD = (u32)backBuffer;
         REG_DMA3DAD = (u32)&MODE3_FB[0][0];
         REG_DMA3CNT = DMA_ENABLE | (W * H);
