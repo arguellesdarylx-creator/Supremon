@@ -1,6 +1,12 @@
 import json
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+
+TOOLS_DIR = Path(__file__).resolve().parents[1] / "tools"
+sys.path.insert(0, str(TOOLS_DIR))
+import apply_supremon_types as patcher
 
 SPEC_PATH = Path(__file__).resolve().parents[1] / "data" / "type_system.json"
 
@@ -42,13 +48,14 @@ class SupremonTypeSystemTests(unittest.TestCase):
 
     def test_gen_three_regressions(self):
         chart = self.matrix
-        self.assertEqual(chart["ELECTRIC"][self.order.index("GROUND")], 0)
-        self.assertEqual(chart["FIGHTING"][self.order.index("GHOST")], 0)
-        self.assertEqual(chart["PSYCHIC"][self.order.index("DARK")], 0)
-        self.assertEqual(chart["FIRE"][self.order.index("GRASS")], 2)
-        self.assertEqual(chart["WATER"][self.order.index("FIRE")], 2)
-        self.assertEqual(chart["GHOST"][self.order.index("STEEL")], 0.5)
-        self.assertEqual(chart["DARK"][self.order.index("STEEL")], 0.5)
+        idx = {name: i for i, name in enumerate(self.order)}
+        self.assertEqual(chart["ELECTRIC"][idx["GROUND"]], 0)
+        self.assertEqual(chart["FIGHTING"][idx["GHOST"]], 0)
+        self.assertEqual(chart["PSYCHIC"][idx["DARK"]], 0)
+        self.assertEqual(chart["FIRE"][idx["GRASS"]], 2)
+        self.assertEqual(chart["WATER"][idx["FIRE"]], 2)
+        self.assertEqual(chart["GHOST"][idx["STEEL"]], 0.5)
+        self.assertEqual(chart["DARK"][idx["STEEL"]], 0.5)
 
     def test_new_type_rules(self):
         c = self.matrix
@@ -79,6 +86,69 @@ class SupremonTypeSystemTests(unittest.TestCase):
                 self.matrix[item["attacking"]][self.order.index(item["defending"])],
                 item["multiplier"],
             )
+
+    def _make_source_fixture(self, root):
+        sources = {
+            "include/constants/pokemon.h": (
+                "#define TYPE_DARK           17\n"
+                "#define NUMBER_OF_MON_TYPES 18\n"
+            ),
+            "src/battle_main.c": (
+                "const u8 gTypeEffectiveness[336] =\n"
+                "{\n"
+                "    TYPE_FIGHTING, TYPE_GHOST, TYPE_MUL_NO_EFFECT,\n"
+                "    TYPE_ENDTABLE, TYPE_ENDTABLE, TYPE_MUL_NO_EFFECT\n"
+                "};\n\n"
+                "const u8 gTypeNames[NUMBER_OF_MON_TYPES][TYPE_NAME_LENGTH + 1] =\n"
+                "{\n"
+                '    [TYPE_DARK] = _("DARK"),\n'
+                "};\n"
+            ),
+            "include/battle_main.h": "extern const u8 gTypeEffectiveness[336];\n",
+            "src/battle_message.c": (
+                "static const u8 *const sATypeMove_Table[NUMBER_OF_MON_TYPES] =\n"
+                "{\n"
+                "    [TYPE_DARK]     = gText_ADarkMove\n"
+                "};\n"
+            ),
+            "src/data/union_room.h": (
+                "static const struct ListMenuItem sListMenuItems_TypeNames[NUMBER_OF_MON_TYPES] = {\n"
+                "    { gText_UR_Exit,             NUMBER_OF_MON_TYPES }\n"
+                "};\n"
+            ),
+        }
+        for relative, content in sources.items():
+            destination = root / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(content, encoding="utf-8")
+        return sources
+
+    def test_patcher_generates_all_expected_changes_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            originals = self._make_source_fixture(root)
+            changes = patcher.build_changes(root, self.spec)
+
+            battle = changes[root / "src/battle_main.c"]
+            self.assertIn("gTypeEffectiveness[402]", battle)
+            self.assertIn('[TYPE_LIGHT] = _("LIGHT")', battle)
+            self.assertIn("TYPE_LIGHT, TYPE_DARK, TYPE_MUL_SUPER_EFFECTIVE", battle)
+            self.assertEqual(battle.count("TYPE_ENDTABLE, TYPE_ENDTABLE"), 1)
+            self.assertIn("extern const u8 gTypeEffectiveness[402];", changes[root / "include/battle_main.h"])
+            self.assertIn("sText_ALightMove", changes[root / "src/battle_message.c"])
+            self.assertIn("TYPE_COSMIC", changes[root / "src/data/union_room.h"])
+            for relative, original in originals.items():
+                self.assertEqual((root / relative).read_text(encoding="utf-8"), original)
+
+    def test_patcher_refuses_unrecognised_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                patcher.build_changes(Path(tmp), self.spec)
+
+    def test_rendered_c_table_entry_count_matches_size(self):
+        entries = patcher.render_engine_entries(self.spec)
+        self.assertEqual(len(entries.splitlines()), 22)
+        self.assertEqual(patcher.NEW_TABLE_SIZE - patcher.OLD_TABLE_SIZE, len(entries.splitlines()) * 3)
 
 
 if __name__ == "__main__":
