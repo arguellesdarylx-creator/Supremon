@@ -116,6 +116,20 @@ class SupremonTypeSystemTests(unittest.TestCase):
                 "    { gText_UR_Exit,             NUMBER_OF_MON_TYPES }\n"
                 "};\n"
             ),
+            "src/tm_case.c": (
+                "static const u16 sTMSpritePaletteOffsetByType[NUMBER_OF_MON_TYPES] = {\n"
+                "    [TYPE_DARK]     = 0x0f0,\n"
+                "    [TYPE_DRAGON]   = 0x100\n"
+                "};\n"
+                "static void LoadDiscTypePalettes(void)\n"
+                "{\n"
+                "    struct SpritePalette spritePalette;\n"
+                "    sTMSpritePaletteBuffer = Alloc(NUM_DISC_COLORS * sizeof(u16));\n"
+                "    LZDecompressWram(gTMCaseDiscTypes1_Pal, sTMSpritePaletteBuffer);\n"
+                "    LZDecompressWram(gTMCaseDiscTypes2_Pal, sTMSpritePaletteBuffer + 0x100); // Decompress the rest (Only 17 total, this is just Dragon type)\n"
+                "    spritePalette.data = sTMSpritePaletteBuffer + NUM_DISC_COLORS;\n"
+                "}\n"
+            ),
         }
         for relative, content in sources.items():
             destination = root / relative
@@ -137,6 +151,12 @@ class SupremonTypeSystemTests(unittest.TestCase):
             self.assertIn("extern const u8 gTypeEffectiveness[402];", changes[root / "include/battle_main.h"])
             self.assertIn("sText_ALightMove", changes[root / "src/battle_message.c"])
             self.assertIn("TYPE_COSMIC", changes[root / "src/data/union_room.h"])
+            tm_case = changes[root / "src/tm_case.c"]
+            self.assertIn("[TYPE_LIGHT]    = 0x110", tm_case)
+            self.assertIn("[TYPE_SOUND]    = 0x120", tm_case)
+            self.assertIn("[TYPE_COSMIC]   = 0x130", tm_case)
+            self.assertIn("CpuCopy16(sSupremonTypeDiscPalettes", tm_case)
+            self.assertEqual(tm_case.count("static const u16 sSupremonTypeDiscPalettes[3][16]"), 1)
             for relative, original in originals.items():
                 self.assertEqual((root / relative).read_text(encoding="utf-8"), original)
 
