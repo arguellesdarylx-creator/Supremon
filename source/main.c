@@ -208,8 +208,10 @@ int main(void) {
         }
         if (!blocked(nx, ny)) { px = nx; py = ny; }
         if (++tick >= 8) { tick = 0; frame ^= 1; }
-        drawTown(px, py, frame);
+        /* Start each full-frame render immediately after VBlank to avoid
+           exposing a half-painted town during the LCD scan. */
         VBlankIntrWait();
+        drawTown(px, py, frame);
     }
     return 0;
 }
