@@ -68,6 +68,7 @@ def build_changes(root: Path, spec: dict) -> Dict[Path, str]:
         "battle_messages": root / "src/battle_message.c",
         "union_room": root / "src/data/union_room.h",
         "tm_case": root / "src/tm_case.c",
+        "list_menu": root / "src/list_menu.c",
     }
     missing = [str(p) for p in paths.values() if not p.is_file()]
     if missing:
@@ -149,6 +150,17 @@ def build_changes(root: Path, spec: dict) -> Dict[Path, str]:
         added_picker_types + exit_line,
         "src/data/union_room.h type picker",
     )
+
+    list_menu = replace_exactly_once(
+        originals["list_menu"],
+        "    [TYPE_DARK + 1]     = { 32, 12, 0x8C },",
+        "    [TYPE_DARK + 1]     = { 32, 12, 0x8C },\n"
+        "    [TYPE_LIGHT + 1]    = { 32, 12, 0x04 },\n"
+        "    [TYPE_SOUND + 1]    = { 32, 12, 0x08 },\n"
+        "    [TYPE_COSMIC + 1]   = { 32, 12, 0x0C },",
+        "src/list_menu.c custom type icon descriptors",
+    )
+    changed["list_menu"] = list_menu
 
 
     tm_case = originals["tm_case"]
