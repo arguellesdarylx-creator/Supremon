@@ -1,5 +1,6 @@
 #include <gba.h>
 #include "trainer_sprite.h"
+#include "terrain_tiles.h"
 
 #define W 240
 #define H 160
@@ -28,36 +29,37 @@ static void line(int x0, int y0, int x1, int y1, u16 c) {
     }
 }
 
-/* Original 8x8 grass texture, deliberately authored for Supremon. */
-static void grassTile(int tx, int ty, int variant) {
-    int x = tx*TILE, y = ty*TILE, i;
-    u16 base = variant ? RGB5(11,23,8) : RGB5(12,25,9);
-    rect(x, y, TILE, TILE, base);
-    for (i = 0; i < 4; ++i) {
-        putPixel(x + ((tx*3 + ty*5 + i*3) & 7),
-           y + ((tx*7 + ty*2 + i*5) & 7),
-           (i & 1) ? RGB5(16,28,10) : RGB5(7,20,6));
-    }
+/* A small 5-bit RGB palette for the authored 8x8 terrain tiles. */
+static const u16 terrainPalette[16] = {
+    RGB5(0,0,0), RGB5(12,25,9), RGB5(16,29,11), RGB5(8,21,7),
+    RGB5(19,31,12), RGB5(23,18,10), RGB5(27,22,14), RGB5(23,23,21),
+    RGB5(28,28,26), RGB5(4,14,25), RGB5(13,25,31), RGB5(31,12,20),
+    RGB5(31,28,13), RGB5(31,31,28), RGB5(24,12,31), RGB5(5,18,7)
+};
+/* Draw a real reusable 8x8 terrain tile from indexed pixel data. */
+static void drawTerrainTile(int tx, int ty, int tileId) {
+    int x = tx * TILE, y = ty * TILE, xx, yy;
+    if (tileId < 0 || tileId >= TERRAIN_TILE_COUNT) tileId = 0;
+    for (yy = 0; yy < TILE; ++yy)
+        for (xx = 0; xx < TILE; ++xx)
+            putPixel(x + xx, y + yy, terrainPalette[terrainTiles[tileId][yy][xx]]);
 }
 static void ground(void) {
-    int tx, ty;
-    for (ty = 0; ty < H/TILE; ++ty)
-        for (tx = 0; tx < W/TILE; ++tx)
-            grassTile(tx, ty, (tx + ty) & 1);
-    /* flower patches */
-    for (tx = 10; tx < 29; tx += 5) {
-        putPixel(tx*TILE+2, 13*TILE+2, RGB5(31,12,20));
-        putPixel(tx*TILE+3, 13*TILE+3, RGB5(31,28,13));
-        putPixel(tx*TILE+5, 14*TILE+5, RGB5(31,28,13));
+    int tx, ty, tileId;
+    for (ty = 0; ty < H/TILE; ++ty) {
+        for (tx = 0; tx < W/TILE; ++tx) {
+            tileId = ((tx * 7 + ty * 3) % 11 == 0) ? 1 : 0;
+            drawTerrainTile(tx, ty, tileId);
+        }
     }
 }
 static void path(int x, int y, int w, int h) {
-    rect(x, y, w, h, RGB5(22,18,11));
-    /* warm dirt flecks */
-    { int i; for (i=0; i<w; i+=13) {
-        putPixel(x+i+3, y+4+(i%7), RGB5(26,22,14));
-        if (h > 10) putPixel(x+i+8, y+h-5-(i%5), RGB5(17,14,9));
-    } }
+    int tx, ty, startX = x / TILE, startY = y / TILE;
+    int endX = (x + w + TILE - 1) / TILE, endY = (y + h + TILE - 1) / TILE;
+    /* Align path rendering to the 8x8 tile grid. Existing paths use tile-aligned bounds. */
+    for (ty = startY; ty < endY; ++ty)
+        for (tx = startX; tx < endX; ++tx)
+            drawTerrainTile(tx, ty, ((tx + ty) % 5 == 0) ? 3 : 2);
 }
 static void tree(int x, int y) {
     /* shadow, trunk, layered original canopy */
