@@ -8,10 +8,11 @@ This directory is the first **real ROM-hack implementation layer** for **SUPREMO
 - A cautious patch tool that modifies known FireRed source files for new type IDs, battle effectiveness, visible type names, battle-message phrases, and the Union Room type picker.
 - Automated regression tests for the complete type matrix and patcher source transformations.
 - A structured 3-region world progression spec with 20 distinct gym leaders/types, level curve, ferry links, original starter evolution concepts, story beats, and an honest 329-species production checklist.
+- An original pixel-art/data pipeline for 17 species: nine starter-line species and eight early-route species, with a first catchable wildlife table for Amberway Route.
 
 ## Not implemented yet
 
-This is the **foundation, not a finished game**. The world progression file is content data only: it is not yet connected to in-game map scripts, trainer parties, badges, or ferry warps. The type patch needs more engine/UI work, especially custom type art/palettes and TM palettes. The 329 species still require actual original sprites/animations/cries, species data, moves, evolutions, encounters and Pokédex text. The 20 gyms, regions, ferries, rival, faction, story and save/load loop also need to be wired into FireRed and playtested.
+This is the **foundation, not a finished game**. The world progression file is content data only: it is not yet connected to in-game map scripts, trainer parties, badges, or ferry warps. The type patch still needs custom battle/menu type icons and palette/UI QA. TM disc palette slots are wired, but this has not yet been emulator-tested. The 329-species roster is not complete. Seventeen species have an original first-pass sprite/palette/icon/footprint and species-data pass, and Amberway Route has three catchable species configured. The other 312 species still require original art, animations/cries, complete move/evolution data, Pokédex entries and encounters. The 20 gyms, regions, ferries, rival, faction, story and save/load loop also need to be wired into FireRed and playtested.
 
 ## Apply the current patch slice to a separate engine checkout
 
