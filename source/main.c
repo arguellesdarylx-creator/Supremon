@@ -6,15 +6,18 @@
 #define H 160
 #define TILE 8
 
+/* Render the complete scene in EWRAM, never directly into visible VRAM. */
+static u16 backBuffer[H][W];
+
 static void rect(int x, int y, int w, int h, u16 c) {
     int yy, xx;
     for (yy = y; yy < y + h; ++yy)
         for (xx = x; xx < x + w; ++xx)
             if (xx >= 0 && xx < W && yy >= 0 && yy < H)
-                MODE3_FB[yy][xx] = c;
+                backBuffer[yy][xx] = c;
 }
 static void putPixel(int x, int y, u16 c) {
-    if (x >= 0 && x < W && y >= 0 && y < H) MODE3_FB[y][x] = c;
+    if (x >= 0 && x < W && y >= 0 && y < H) backBuffer[y][x] = c;
 }
 static void line(int x0, int y0, int x1, int y1, u16 c) {
     int dx = x1 > x0 ? x1-x0 : x0-x1, sx = x0 < x1 ? 1 : -1;
@@ -208,10 +211,13 @@ int main(void) {
         }
         if (!blocked(nx, ny)) { px = nx; py = ny; }
         if (++tick >= 8) { tick = 0; frame ^= 1; }
-        /* Start each full-frame render immediately after VBlank to avoid
-           exposing a half-painted town during the LCD scan. */
-        VBlankIntrWait();
+        /* Paint off-screen while the previous complete frame remains visible.
+           Copy the finished frame to VRAM only during VBlank. */
         drawTown(px, py, frame);
+        VBlankIntrWait();
+        REG_DMA3SAD = (u32)backBuffer;
+        REG_DMA3DAD = (u32)&MODE3_FB[0][0];
+        REG_DMA3CNT = DMA_ENABLE | (W * H);
     }
     return 0;
 }
