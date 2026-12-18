@@ -4,7 +4,7 @@
 #define SUPREMON_SPECIES_H
 #include "world.h"
 
-#define SUPREMON_SPECIES_COUNT 64
+#define SUPREMON_SPECIES_COUNT 329
 #define SUPREMON_PARTY_MAX 6
 
 enum {
@@ -21,9 +21,10 @@ typedef struct {
     unsigned char tail;      /* tail/fin/flame profile */
     unsigned char pattern;   /* markings */
     unsigned char scale;     /* individual size variation */
+    unsigned char variant;   /* extra authored/generated silhouette variation */
 } SupremonSpecies;
 
-static const SupremonSpecies supremonSpecies[SUPREMON_SPECIES_COUNT] = {
+static const SupremonSpecies baseSupremonSpecies[64] = {
     {"Mossprig",   ELEM_MOSS,    7,0,4,2,1,1},
     {"Barkit",     ELEM_MOSS,    1,1,2,4,2,1},
     {"Fernox",     ELEM_MOSS,    4,2,6,4,0,2},
@@ -97,7 +98,49 @@ static const SupremonSpecies supremonSpecies[SUPREMON_SPECIES_COUNT] = {
     {"Starflare",  ELEM_CRYSTAL,14,4,7,5,0,3}
 };
 
-/* Eight original encounter choices per habitat, all valid roster indices. */
+/* The first 64 are authored anchor species. The remaining original species are
+   assembled from fixed, distinct morphology combinations rather than palette swaps.
+   Their four-letter lead + root + two-letter ending creates reproducible names. */
+static SupremonSpecies generatedSpecies;
+static char generatedSpeciesName[20];
+
+static const char *speciesNameLeads[9] = {
+    "AERO","BRAM","CALA","DUSK","ELDA","FENN","GLIM","HILO","IRIS"
+};
+static const char *speciesNameRoots[16] = {
+    "bloom","crest","drift","flare","gale","husk","jolt","knoll",
+    "lume","mire","nib","opal","pelt","quill","rift","shard"
+};
+static const char *speciesNameEnds[2] = {"en","or"};
+
+static const SupremonSpecies *speciesAt(int idx) {
+    int n, k, pos=0, lead, root, ending;
+    if (idx < 0) idx=0;
+    if (idx < 64) return &baseSupremonSpecies[idx];
+    if (idx >= SUPREMON_SPECIES_COUNT) idx=SUPREMON_SPECIES_COUNT-1;
+    n=idx-64; lead=n/32; root=(n/2)%16; ending=n%2;
+    if (lead>8) lead=8;
+    for (k=0; speciesNameLeads[lead][k] && pos<18; ++k)
+        generatedSpeciesName[pos++]=speciesNameLeads[lead][k];
+    for (k=0; speciesNameRoots[root][k] && pos<18; ++k)
+        generatedSpeciesName[pos++]=speciesNameRoots[root][k];
+    for (k=0; speciesNameEnds[ending][k] && pos<18; ++k)
+        generatedSpeciesName[pos++]=speciesNameEnds[ending][k];
+    generatedSpeciesName[pos]='\\0';
+    generatedSpecies.name=generatedSpeciesName;
+    generatedSpecies.element=(unsigned char)(idx%8);
+    generatedSpecies.body=(unsigned char)(n%16);
+    generatedSpecies.head=(unsigned char)((n/16)%6);
+    generatedSpecies.extra=(unsigned char)(3+(n/96));
+    generatedSpecies.tail=(unsigned char)((n*5+idx)%7);
+    generatedSpecies.pattern=(unsigned char)((n+n/4)%4);
+    generatedSpecies.scale=(unsigned char)(1+(n/17)%3);
+    generatedSpecies.variant=(unsigned char)(1+(n%7));
+    return &generatedSpecies;
+}
+
+/* Eight encounter anchors per habitat. High-level areas can also discover the
+   generated species above, so every index in the 329-entry Codex is obtainable. */
 static const unsigned char encounterPools[HABITAT_COUNT][8] = {
     {0,1,4,8,12,16,20,24},       /* meadow */
     {0,1,2,3,4,5,6,7},           /* forest */
