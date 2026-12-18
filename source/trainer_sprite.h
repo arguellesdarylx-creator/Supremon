@@ -1,14 +1,31 @@
-/* Supremon red-cap trainer sprite extracted from approved artwork. 16x24 RGB5. */
+/* Supremon red-cap trainer sprite. 16x24 indexed pixel art. */
 #define TRAINER_W 16
 #define TRAINER_H 24
-static const unsigned short trainerPalette[16] = {0,0x7bde,0x673b,0x3e9d,0x5a52,0x251f,0x251f,0x2938,0x416a,0x3907,0x189e,0x0c3b,0x0c23,0x0000,0x0000,0x0000};
+static const unsigned short trainerPalette[16] = {
+    0,
+    RGB5(29,27,22), /* warm skin / light fabric */
+    RGB5(18,15,12), /* deep shadow */
+    RGB5(8,9,13),   /* outline */
+    RGB5(24,21,17), /* midtone */
+    RGB5(7,6,9),    /* dark hair */
+    RGB5(12,7,8),   /* cap shadow */
+    RGB5(20,20,21), /* pale highlight */
+    RGB5(25,25,23), /* white */
+    RGB5(23,5,7),   /* red cap */
+    RGB5(5,19,25),  /* blue accent */
+    RGB5(6,12,19),  /* dark blue */
+    RGB5(12,23,27), /* teal accent */
+    RGB5(3,4,6),    /* clean near-black outline */
+    RGB5(31,29,26), /* bright white highlight */
+    RGB5(28,5,8)    /* bright red cap highlight */
+};
 static const unsigned char trainerPixels[TRAINER_H][TRAINER_W] = {
 {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
 {0,0,0,0,0,6,6,6,6,6,6,6,0,0,0,0},
 {0,0,0,5,5,5,5,5,5,5,6,6,6,6,0,0},
 {0,0,10,5,5,5,5,5,5,5,6,6,6,6,0,0},
-{0,0,10,5,5,5,1,1,1,1,3,6,5,10,11,0},
-{0,0,10,10,10,1,1,0,0,0,1,1,10,10,11,0},
+{0,0,10,5,5,5,5,5,5,5,3,6,5,10,11,0},
+{0,0,10,10,10,1,1,1,1,1,1,1,10,10,11,0},
 {0,0,11,10,10,2,11,11,11,11,0,2,10,11,11,0},
 {0,0,0,4,2,1,1,1,1,1,1,2,1,4,0,0},
 {2,0,12,4,1,1,1,1,1,1,1,1,1,8,0,3},
