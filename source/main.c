@@ -265,6 +265,7 @@ static void signboard(int x, int y, const char *label, u16 trim) {
     drawTextN(x+3,y+2,label,RGB5(29,27,19),3);
 }
 static void npc(int x, int y, u16 coat, int hair) {
+    int step = (tick >= 4) ? walkFrame : 0;
     ellipse(x,y+11,5,2,RGB5(5,10,6));
     rect(x-3,y-4,6,7,RGB5(26,18,12));
     rect(x-4,y-6,8,3,hair?RGB5(6,5,8):RGB5(18,12,6));
