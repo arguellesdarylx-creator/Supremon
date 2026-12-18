@@ -1,0 +1,21 @@
+name: Build Supremon GBA ROM
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devkitPro/gh-actions@v1
+        with:
+          devkitarm: true
+          gba-dev: true
+      - name: Build ROM
+        run: make
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: supremon-gba
+          path: supremon.gba
+          if-no-files-found: error
