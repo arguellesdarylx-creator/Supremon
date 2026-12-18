@@ -54,12 +54,22 @@ static void ground(void) {
     }
 }
 static void path(int x, int y, int w, int h) {
-    int tx, ty, startX = x / TILE, startY = y / TILE;
+    int tx, ty, xx, yy, sx, sy, tileId;
+    int startX = x / TILE, startY = y / TILE;
     int endX = (x + w + TILE - 1) / TILE, endY = (y + h + TILE - 1) / TILE;
-    /* Align path rendering to the 8x8 tile grid. Existing paths use tile-aligned bounds. */
-    for (ty = startY; ty < endY; ++ty)
-        for (tx = startX; tx < endX; ++tx)
-            drawTerrainTile(tx, ty, ((tx + ty) % 5 == 0) ? 3 : 2);
+    /* Tile the path, clipping edge tiles to the exact original path bounds. */
+    for (ty = startY; ty < endY; ++ty) {
+        for (tx = startX; tx < endX; ++tx) {
+            tileId = ((tx + ty) % 7 == 0) ? 3 : 2;
+            for (yy = 0; yy < TILE; ++yy) {
+                for (xx = 0; xx < TILE; ++xx) {
+                    sx = tx * TILE + xx; sy = ty * TILE + yy;
+                    if (sx >= x && sx < x + w && sy >= y && sy < y + h)
+                        putPixel(sx, sy, terrainPalette[terrainTiles[tileId][yy][xx]]);
+                }
+            }
+        }
+    }
 }
 static void tree(int x, int y) {
     /* shadow, trunk, layered original canopy */
