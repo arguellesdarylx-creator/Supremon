@@ -5,6 +5,9 @@ on:
 
 jobs:
   build:
+    # This job builds the older homebrew prototype only. The FireRed ROM-hack
+    # migration branch has its own dedicated chart/patch checks.
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitarm:20260610
