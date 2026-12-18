@@ -367,8 +367,86 @@ def make_footprint(pal, stage):
         d.polygon([(3, 7), (13, 7), (12, 15), (5, 14)], fill=ink)
     return im
 
+def draw_custom_type_icons(target_root: Path):
+    """Paint the three new type badges into unused top-row slots of the existing menu-info sheet."""
+    interface = target_root / "graphics" / "interface"
+    image_path = interface / "menu_info.png"
+    palette_path = interface / "pokemon_types.pal"
+    if not image_path.is_file() or not palette_path.is_file():
+        raise FileNotFoundError("Expected graphics/interface/menu_info.png and pokemon_types.pal in the decomp checkout.")
+
+    pal_lines = palette_path.read_text(encoding="ascii").splitlines()
+    if len(pal_lines) < 19 or pal_lines[0].strip() != "JASC-PAL":
+        raise ValueError("pokemon_types.pal is not a supported 16-color JASC palette.")
+    palette = [tuple(map(int, line.split())) for line in pal_lines[3:19]]
+    if len(palette) != 16:
+        raise ValueError("Expected 16 menu type colors in pokemon_types.pal.")
+
+    # The native sheet stores small type badges as 32x12 regions in a 128px-wide tile sheet.
+    # Offset 0x00 contains the caught icon, so use the unused slots at 0x04, 0x08 and 0x0C.
+    with Image.open(image_path) as src:
+        original_mode = src.mode
+        image = src.convert("RGB")
+        if image.width != 128 or image.height < 128:
+            raise ValueError(f"Unexpected menu_info.png size {image.size}; expected 128x128 or taller.")
+    d = ImageDraw.Draw(image)
+
+    # Compact 3x5 pixel font. Each glyph is 3 pixels wide with a one-pixel gap.
+    glyphs = {
+        "A": ["010","101","111","101","101"],
+        "C": ["011","100","100","100","011"],
+        "D": ["110","101","101","101","110"],
+        "G": ["011","100","101","101","011"],
+        "H": ["101","101","111","101","101"],
+        "I": ["111","010","010","010","111"],
+        "L": ["100","100","100","100","111"],
+        "M": ["101","111","111","101","101"],
+        "N": ["101","111","111","111","101"],
+        "O": ["010","101","101","101","010"],
+        "S": ["011","100","010","001","110"],
+        "U": ["101","101","101","101","111"],
+    }
+    def text_width(label):
+        return len(label) * 4 - 1
+    def draw_pixel_text(label, left, top, color):
+        cursor = left
+        for ch in label:
+            pattern = glyphs[ch]
+            for row, bits in enumerate(pattern):
+                for col, bit in enumerate(bits):
+                    if bit == "1":
+                        d.point((cursor + col, top + row), fill=color)
+            cursor += 4
+
+    colors = {
+        "dark": palette[14],
+        "white": palette[15],
+        "light": palette[3],
+        "sound": palette[7],
+        "cosmic": palette[8],
+    }
+    for offset, label, fill in (
+        (0x04, "LIGHT", colors["light"]),
+        (0x08, "SOUND", colors["sound"]),
+        (0x0C, "COSMIC", colors["cosmic"]),
+    ):
+        x = (offset % 16) * 8
+        y = (offset // 16) * 8
+        d.rounded_rectangle((x, y + 1, x + 31, y + 10), radius=2, fill=fill, outline=colors["dark"])
+        d.rounded_rectangle((x + 1, y + 2, x + 30, y + 9), radius=2, outline=colors["white"])
+        left = x + max(2, (32 - text_width(label)) // 2)
+        draw_pixel_text(label, left, y + 3, colors["white"])
+
+    image.save(image_path, optimize=True)
+    with Image.open(image_path) as check:
+        if check.size != (128, 128):
+            raise ValueError(f"Custom type icon sheet changed size unexpectedly: {check.size}")
+    print("Rendered Light, Sound and Cosmic type badges into the unused FireRed menu-info icon slots.")
+
+
 def generate(target_root: Path):
     target_root = target_root.resolve()
+    draw_custom_type_icons(target_root)
     graphics = target_root / "graphics" / "pokemon"
     for folder, name, pal_key, stage, drawer in SPECIES:
         dest = graphics / folder
