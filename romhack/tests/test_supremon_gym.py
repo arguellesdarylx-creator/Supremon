@@ -28,7 +28,7 @@ class SupremonGymPatchTests(unittest.TestCase):
         self.assertIn(".lvl = 10", result)
         self.assertIn(".species = SPECIES_BULBASAUR", result)
         self.assertIn("MOVE_LEECH_SEED", result)
-        self.assertIn(".lvl = 8", result)
+        self.assertIn(".lvl = 12", result)
         self.assertIn(".species = SPECIES_CATERPIE", result)
         self.assertNotIn("SPECIES_GEODUDE", result)
         self.assertNotIn("SPECIES_ONIX", result)
