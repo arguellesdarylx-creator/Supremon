@@ -8,7 +8,7 @@ static void fillRect(int x, int y, int w, int h, u16 color) {
     for (int yy = y; yy < y + h; yy++) {
         for (int xx = x; xx < x + w; xx++) {
             if (xx >= 0 && xx < SCREEN_W && yy >= 0 && yy < SCREEN_H)
-                ((u16*)MODE3_VRAM)[yy * SCREEN_W + xx] = color;
+                MODE3_FB[yy][xx] = color;
         }
     }
 }
@@ -18,7 +18,7 @@ static void line(int x0, int y0, int x1, int y1, u16 color) {
     int err = dx + dy;
     for (;;) {
         if (x0 >= 0 && x0 < SCREEN_W && y0 >= 0 && y0 < SCREEN_H)
-            ((u16*)MODE3_VRAM)[y0 * SCREEN_W + x0] = color;
+            MODE3_FB[y0][x0] = color;
         if (x0 == x1 && y0 == y1) break;
         int e2 = 2 * err;
         if (e2 >= dy) { err += dy; x0 += sx; }
