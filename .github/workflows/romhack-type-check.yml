@@ -1,0 +1,82 @@
+name: Supremon ROM-hack type checks
+on:
+  push:
+    branches: [fire-red-romhack-foundation]
+    paths:
+      - "romhack/**"
+      - ".github/workflows/romhack-type-check.yml"
+  pull_request:
+    paths:
+      - "romhack/**"
+      - ".github/workflows/romhack-type-check.yml"
+  workflow_dispatch:
+jobs:
+  type-system-and-starters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install sprite asset generator dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Run design data and transformation tests
+        run: python -m unittest discover -s romhack/tests -v
+      - name: Fetch a clean upstream FireRed decompilation
+        run: git clone --depth 1 https://github.com/pret/pokefirered.git "$RUNNER_TEMP/pokefirered"
+      - name: Apply Supremon type changes to the real decompilation source
+        run: python3 romhack/tools/apply_supremon_types.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply starter data, sprite art, and Lumen Town scaffold
+        run: python3 romhack/tools/apply_supremon_starters.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply Hazel's Verdant Garden first gym
+        run: python3 romhack/tools/apply_supremon_gym.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply Shellwind ferry loop between Lumen Harbor and Amberport
+        run: python3 romhack/tools/apply_supremon_ferries.py "$RUNNER_TEMP/pokefirered"
+      - name: Verify patched source contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Eq '^#define TYPE_LIGHT +18$' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
+          grep -Eq '^#define TYPE_SOUND +19$' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
+          grep -Eq '^#define TYPE_COSMIC +20$' "$RUNNER_TEMP/pokefirered/include/constants/pokemon.h"
+          grep -F 'const u8 gTypeEffectiveness[402] =' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
+          grep -F 'extern const u8 gTypeEffectiveness[402];' "$RUNNER_TEMP/pokefirered/include/battle_main.h"
+          grep -F '[TYPE_COSMIC] = _("COSMIC")' "$RUNNER_TEMP/pokefirered/src/battle_main.c"
+          grep -F '[TYPE_LIGHT + 1]    = { 32, 12, 0x04 }' "$RUNNER_TEMP/pokefirered/src/list_menu.c"
+          grep -F '[TYPE_SOUND + 1]    = { 32, 12, 0x08 }' "$RUNNER_TEMP/pokefirered/src/list_menu.c"
+          grep -F '[TYPE_COSMIC + 1]   = { 32, 12, 0x0C }' "$RUNNER_TEMP/pokefirered/src/list_menu.c"
+          grep -F '[TYPE_LIGHT]    = 0x110' "$RUNNER_TEMP/pokefirered/src/tm_case.c"
+          grep -F '[TYPE_SOUND]    = 0x120' "$RUNNER_TEMP/pokefirered/src/tm_case.c"
+          grep -F '[TYPE_COSMIC]   = 0x130' "$RUNNER_TEMP/pokefirered/src/tm_case.c"
+          grep -F 'CpuCopy16(sSupremonTypeDiscPalettes' "$RUNNER_TEMP/pokefirered/src/tm_case.c"
+          grep -F '[SPECIES_BULBASAUR] = _("FERNKIT")' "$RUNNER_TEMP/pokefirered/src/data/text/species_names.h"
+          grep -F '[SPECIES_VENUSAUR] = _("SYLVARCH")' "$RUNNER_TEMP/pokefirered/src/data/text/species_names.h"
+          grep -F '[SPECIES_RATTATA] = _("PEBBLIT")' "$RUNNER_TEMP/pokefirered/src/data/text/species_names.h"
+          grep -F '[SPECIES_PIDGEOT] = _("GALEHART")' "$RUNNER_TEMP/pokefirered/src/data/text/species_names.h"
+          grep -F '[SPECIES_BUTTERFREE] = _("HARMONWING")' "$RUNNER_TEMP/pokefirered/src/data/text/species_names.h"
+          grep -F '"base_label": "sAmberwayRoute_Supremon"' "$RUNNER_TEMP/pokefirered/src/data/wild_encounters.json"
+          grep -F 'MAP_LUMEN_TOWN' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown/map.json"
+          grep -F 'MAP_AMBERWAY_ROUTE' "$RUNNER_TEMP/pokefirered/data/maps/AmberwayRoute/map.json"
+          grep -F 'LAYOUT_LUMEN_TOWN_RESEARCH_LAB' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_ResearchLab/map.json"
+          test -f "$RUNNER_TEMP/pokefirered/graphics/pokemon/bulbasaur/front.png"
+          test -f "$RUNNER_TEMP/pokefirered/data/layouts/LumenTown/map.bin"
+          grep -F 'MAP_LUMEN_TOWN_VERDANT_GARDEN' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/map.json"
+          grep -F 'LAYOUT_VERDANT_GARDEN' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/map.json"
+          grep -F '.trainerPic = TRAINER_PIC_LEADER_ERIKA' "$RUNNER_TEMP/pokefirered/src/data/trainers.h"
+          grep -F '.trainerName = _("HAZEL")' "$RUNNER_TEMP/pokefirered/src/data/trainers.h"
+          grep -F '.species = SPECIES_BULBASAUR' "$RUNNER_TEMP/pokefirered/src/data/trainer_parties.h"
+          grep -F '.species = SPECIES_CATERPIE' "$RUNNER_TEMP/pokefirered/src/data/trainer_parties.h"
+          grep -F 'ITEM_TM09' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/scripts.inc"
+          grep -F 'VERDANTBADGE' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/text.inc"
+          grep -F 'LumenTown_VerdantGarden/scripts.inc' "$RUNNER_TEMP/pokefirered/data/event_scripts.s"
+          test -f "$RUNNER_TEMP/pokefirered/data/layouts/VerdantGarden/map.bin"
+          grep -F 'MAP_LUMEN_HARBOR' "$RUNNER_TEMP/pokefirered/data/maps/LumenHarbor/map.json"
+          grep -F 'MAP_AMBERPORT' "$RUNNER_TEMP/pokefirered/data/maps/Amberport/map.json"
+          grep -F 'Amberport' "$RUNNER_TEMP/pokefirered/data/maps/map_groups.json"
+          grep -F 'LumenHarbor' "$RUNNER_TEMP/pokefirered/data/maps/map_groups.json"
+          grep -F 'goto_if_unset FLAG_BADGE01_GET, LumenTown_EventScript_FerryLocked' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown/scripts.inc"
+          grep -F 'warp MAP_AMBERPORT, 8, 4' "$RUNNER_TEMP/pokefirered/data/maps/LumenHarbor/scripts.inc"
+          grep -F 'warp MAP_LUMEN_TOWN, 10, 15' "$RUNNER_TEMP/pokefirered/data/maps/Amberport/scripts.inc"
+          grep -F 'VEYRA ISLES' "$RUNNER_TEMP/pokefirered/data/maps/LumenHarbor/text.inc"
+          grep -F 'data/maps/Amberport/scripts.inc' "$RUNNER_TEMP/pokefirered/data/event_scripts.s"
+          git -C "$RUNNER_TEMP/pokefirered" diff --check

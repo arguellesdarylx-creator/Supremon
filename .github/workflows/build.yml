@@ -1,10 +1,15 @@
 name: Build Supremon GBA ROM
 on:
   push:
+    branches:
+      - main
+      - fire-red-romhack-foundation
   workflow_dispatch:
 
 jobs:
-  build:
+  build-homebrew-prototype:
+    # Keep the legacy homebrew build isolated to main.
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitarm:20260610
@@ -20,13 +25,71 @@ jobs:
           test -f "$DEVKITPRO/libgba/include/gba.h"
           test -f "$DEVKITPRO/libgba/lib/libgba.a"
           arm-none-eabi-gcc --version
-      - name: Build ROM
+      - name: Build legacy prototype
         run: |
           export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
           make V=1
-      - name: Upload ROM artifact
+      - name: Upload legacy ROM artifact
         uses: actions/upload-artifact@v4
         with:
-          name: supremon-gba
+          name: supremon-homebrew-prototype
           path: supremon.gba
           if-no-files-found: error
+
+  build-firered-romhack:
+    # This job is for the active ROM-hack branch, not the legacy prototype.
+    if: github.ref_name == 'fire-red-romhack-foundation'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Supremon patches
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install sprite generator dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Run Supremon data and art tests
+        run: python -m unittest discover -s romhack/tests -v
+      - name: Fetch clean FireRed decompilation
+        run: git clone --depth 1 https://github.com/pret/pokefirered.git "$RUNNER_TEMP/pokefirered"
+      - name: Apply Supremon type system
+        run: python3 romhack/tools/apply_supremon_types.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply Supremon starters, species art, and Lumen Town
+        run: python3 romhack/tools/apply_supremon_starters.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply Hazel's first gym
+        run: python3 romhack/tools/apply_supremon_gym.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply Shellwind ferry prototype
+        run: python3 romhack/tools/apply_supremon_ferries.py "$RUNNER_TEMP/pokefirered"
+      - name: Download private FireRed USA v1.0 base ROM
+        env:
+          SUPREMON_BASEROM_TOKEN: ${{ secrets.SUPREMON_BASEROM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPREMON_BASEROM_TOKEN:-}" ]; then
+            echo "::error::Missing SUPREMON_BASEROM_TOKEN. Add a fine-grained GitHub token with Contents: Read-only access to the private supremon-base-rom repository."
+            exit 1
+          fi
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer $SUPREMON_BASEROM_TOKEN" \
+            --header "Accept: application/vnd.github.raw" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/arguellesdarylx-creator/supremon-base-rom/contents/Pokemon%20-%20FireRed%20Version%20%28USA%29.gba?ref=main" \
+            --output "$RUNNER_TEMP/pokefirered/baserom.gba"
+          test "$(stat -c%s "$RUNNER_TEMP/pokefirered/baserom.gba")" -eq 16777216
+      - name: Build patched FireRed ROM
+        working-directory: ${{ runner.temp }}/pokefirered
+        run: |
+          set -euo pipefail
+          make -j2
+          test -s pokefirered.gba
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp pokefirered.gba "$GITHUB_WORKSPACE/dist/supremon.gba"
+          sha1sum "$GITHUB_WORKSPACE/dist/supremon.gba"
+      - name: Upload playable ROM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supremon-gba-romhack
+          path: dist/supremon.gba
+          if-no-files-found: error
+          retention-days: 14

@@ -1,39 +1,34 @@
 # SUPREMON: Shards of Destiny
 
-An original Game Boy Advance monster-catching RPG set in Aurelia. This is now a connected overworld prototype rather than a single static Lumen Town screen.
+**This branch is the migration to a real Pokémon FireRed ROM hack.** The existing `main` branch contains the earlier standalone GBA homebrew prototype. This branch does not use that homebrew engine as the game engine.
 
-## What is implemented
+The ROM-hack target is the upstream [pret/pokefirered decompilation](https://github.com/pret/pokefirered). This repository contains original Supremon design/data and a patch layer for that engine. It does not contain a commercial FireRed ROM.
 
-- **25 connected areas** in a five-by-five regional layout. Every area has explicit north/east/south/west connections and walking transitions.
-- **Distinct locations and biomes:** Lumen Town, Route 1 Meadowpath, Amberway, Petalwood Grove, Whisper Grove, Moonshard Forest, Pebblebrook, Sunfield Crossing, Tideglass Coast, Saltglass Beach, Windmill Rise, Emberpass, Highvale City, Skyglass Ruins, Frostfang Peak, Crystal Lake, Sunspire Shrine, Moonlit Marsh, Mossbell Hollow, Fernroot Vale, Duskfen Trail, Ashen Crater, Cinder Wastes, Magma Caves, and Starfall Observatory.
-- **Landmarks per area:** houses, a windmill, shrines, ruins, crystals, pools, bridges, a crater, mushrooms, snowy peaks, an observatory, shore details, and route signboards.
-- **329-entry original Supremon Codex.** The first 64 are named anchor species with authored morphology descriptors. The additional 265 are generated from reproducible name roots and distinct combinations of body plans, head features, appendages, tails, patterns, size, and elemental palette. They are not Pokémon sprites or Pokémon species.
-- **Overworld encounters** in tall grass, with habitat-specific creature pools and generated forms in the wider region.
-- **Starter choice** near the Lumen Town laboratory, a capture-orb loop, owned-species tracking, and a Codex screen.
-- **Original pixel art** rendered in Mode 3 with an EWRAM backbuffer and VBlank DMA transfer to avoid drawing directly into visible VRAM.
+## Current implementation status
 
-The uploaded Pokémon FireRed ROM is not included in the build and its map or sprite assets are not copied into SUPREMON. FireRed is a broad genre reference only.
+The first engine slice is in [`romhack/`](romhack/README.md):
 
-## Controls
+- A complete 20-by-20 matchup matrix: FireRed's original 17 playable types plus Light, Sound, and Cosmic.
+- A checked patch tool for new type IDs, battle effectiveness overrides, visible type labels, battle-message phrases, and the Union Room type picker.
+- Automated chart regression tests and a dedicated GitHub Actions check.
 
-- D-pad: move, navigate starter choice and Codex
-- A: interact, choose a starter, or throw a capture orb
-- B: back out or run from an encounter
-- SELECT: regional map
-- START: Codex
+**This is not playable yet.** The source patch still needs to be applied to a clean decompilation checkout, compiled locally, and tested in an emulator. New type icons/palettes, moves, the 329-species roster, original regions/maps, ferry events, 20 gyms, and story progression remain future implementation milestones.
 
-To choose a starter, walk to the front of the Lumen Town laboratory and press A. Tall grass in outdoor areas can trigger wild encounters. Catching a creature registers it in the Codex.
+## Apply the current patch slice
 
-## Build and test
-
-Install devkitPro with the GBA development tools and run:
+From the root of this repository, clone a separate engine checkout and apply the patch:
 
 ```sh
-make
+git clone https://github.com/pret/pokefirered.git pokefirered-supremon
+python3 romhack/tools/apply_supremon_types.py ./pokefirered-supremon
 ```
 
-The output should be `supremon.gba`. GitHub Actions also builds and uploads a ROM artifact on each push. A successful compile does not replace visual testing in a GBA emulator; this revision still needs emulator play-testing for collision edges, transition positions, and the generated creature silhouettes.
+Follow the upstream [build instructions](https://github.com/pret/pokefirered/blob/master/INSTALL.md). Building requires a clean FireRed USA v1.0 ROM that you legally obtained; this repository will not distribute that ROM.
 
-## Current scope
+## Tests
 
-This is a substantial world-and-creature systems milestone, **not yet a complete commercial-scale RPG**. The connected region and 329-entry index now exist, but dialogue, polished turn-based battles, party management, story events, trainer battles, shops, evolutions, and the final hand-authored sprite pass are still future work. The 265 generated entries provide distinct, reproducible shape combinations; they are not each individually hand-drawn pixel-by-pixel.
+```sh
+python3 -m unittest discover -s romhack/tests -v
+```
+
+The long-term target remains **329 unique creatures, exactly 20 playable types, 20 gyms, three original regions connected by working ferries, and FireRed-style GBA battle/exploration/save behavior**. Implementation will proceed in buildable slices, with actual build and emulator verification before a milestone is called finished.
