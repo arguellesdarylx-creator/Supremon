@@ -28,6 +28,8 @@ jobs:
         run: python3 romhack/tools/apply_supremon_types.py "$RUNNER_TEMP/pokefirered"
       - name: Apply starter data, sprite art, and Lumen Town scaffold
         run: python3 romhack/tools/apply_supremon_starters.py "$RUNNER_TEMP/pokefirered"
+      - name: Apply Hazel's Verdant Garden first gym
+        run: python3 romhack/tools/apply_supremon_gym.py "$RUNNER_TEMP/pokefirered"
       - name: Verify patched source contract
         shell: bash
         run: |
@@ -56,4 +58,14 @@ jobs:
           grep -F 'LAYOUT_LUMEN_TOWN_RESEARCH_LAB' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_ResearchLab/map.json"
           test -f "$RUNNER_TEMP/pokefirered/graphics/pokemon/bulbasaur/front.png"
           test -f "$RUNNER_TEMP/pokefirered/data/layouts/LumenTown/map.bin"
+          grep -F 'MAP_LUMEN_TOWN_VERDANT_GARDEN' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/map.json"
+          grep -F 'LAYOUT_VERDANT_GARDEN' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/map.json"
+          grep -F '.trainerPic = TRAINER_PIC_LEADER_ERIKA' "$RUNNER_TEMP/pokefirered/src/data/trainers.h"
+          grep -F '.trainerName = _("HAZEL")' "$RUNNER_TEMP/pokefirered/src/data/trainers.h"
+          grep -F '.species = SPECIES_BULBASAUR' "$RUNNER_TEMP/pokefirered/src/data/trainer_parties.h"
+          grep -F '.species = SPECIES_CATERPIE' "$RUNNER_TEMP/pokefirered/src/data/trainer_parties.h"
+          grep -F 'ITEM_TM09' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/scripts.inc"
+          grep -F 'VERDANTBADGE' "$RUNNER_TEMP/pokefirered/data/maps/LumenTown_VerdantGarden/text.inc"
+          grep -F 'LumenTown_VerdantGarden/scripts.inc' "$RUNNER_TEMP/pokefirered/data/event_scripts.s"
+          test -f "$RUNNER_TEMP/pokefirered/data/layouts/VerdantGarden/map.bin"
           git -C "$RUNNER_TEMP/pokefirered" diff --check
