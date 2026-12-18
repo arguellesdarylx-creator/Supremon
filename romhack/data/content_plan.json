@@ -1,0 +1,650 @@
+{
+  "title": "SUPREMON: Shards of Destiny",
+  "schema_version": 1,
+  "content_status": "design-data; not yet wired into in-game maps, events, trainers, or species tables",
+  "requirements": {
+    "unique_creatures": 329,
+    "playable_types": 20,
+    "gyms": 20,
+    "regions": 3,
+    "ferry_travel": true,
+    "engine_target": "pret/pokefirered (FireRed USA v1.0)"
+  },
+  "regions": [
+    {
+      "id": "aurelia",
+      "name": "Aurelia Mainland",
+      "identity": "green river valleys, amber forests, old quarry roads, dusk marshes, and steep wind towers",
+      "hub_map": "LumenTown",
+      "ports": [
+        "LumenHarbor",
+        "TideglassPort"
+      ],
+      "landmarks": [
+        "Lumen Town",
+        "Petalwood Grove",
+        "Amberway",
+        "Tideglass Coast",
+        "Quarry of Bells",
+        "Gale Tower",
+        "Ironroot Dojo",
+        "Deepstone Cavern",
+        "Hollowveil Manor",
+        "Nocturne Theater"
+      ],
+      "gym_numbers": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        13,
+        14
+      ]
+    },
+    {
+      "id": "veyra",
+      "name": "Veyra Isles",
+      "identity": "a volcanic island, a storm reef, a fog-choked marsh island, a snow shelf, and a cliff amphitheater",
+      "hub_map": "Amberport",
+      "ports": [
+        "Amberport",
+        "FrostcrownDock",
+        "EchopeakDock"
+      ],
+      "landmarks": [
+        "Voltaris Grid",
+        "Emberfall Forge",
+        "Mire Laboratory",
+        "Frostcrown Hall",
+        "Echopeak Amphitheater"
+      ],
+      "gym_numbers": [
+        5,
+        6,
+        7,
+        11,
+        18
+      ]
+    },
+    {
+      "id": "astralis",
+      "name": "Astralis",
+      "identity": "a modern coastal research region, ancient sky temples, steel foundries, and a high-altitude observatory",
+      "hub_map": "AstralisPort",
+      "ports": [
+        "AstralisPort",
+        "StarfallLanding"
+      ],
+      "landmarks": [
+        "Astralis Academy",
+        "Foundry Citadel",
+        "Wyrmspire",
+        "Solspire Temple",
+        "Starfall Observatory"
+      ],
+      "gym_numbers": [
+        12,
+        15,
+        16,
+        17,
+        19
+      ]
+    }
+  ],
+  "central_zone": {
+    "id": "shatter",
+    "name": "The Shatter",
+    "identity": "a colossal crater where fractured elemental shards create shifting weather, strange echoes, and gravity distortions",
+    "map": "ShatterRim",
+    "gym_numbers": [
+      20
+    ],
+    "access_rule": "unlocked after Gym 19 and the three regional shard trials"
+  },
+  "ferries": [
+    {
+      "id": "shellwind_line",
+      "from": "LumenHarbor",
+      "to": "Amberport",
+      "unlock_after_badge": 4,
+      "return_trip": true,
+      "purpose": "opens Veyra and its first island chain"
+    },
+    {
+      "id": "frostwake_line",
+      "from": "Amberport",
+      "to": "FrostcrownDock",
+      "unlock_after_badge": 7,
+      "return_trip": true,
+      "purpose": "connects the northern ice shelf"
+    },
+    {
+      "id": "resonance_line",
+      "from": "EchopeakDock",
+      "to": "LumenHarbor",
+      "unlock_after_badge": 10,
+      "return_trip": true,
+      "purpose": "connects Veyra's outer islands to Aurelia's late-game routes"
+    },
+    {
+      "id": "starlane_line",
+      "from": "TideglassPort",
+      "to": "AstralisPort",
+      "unlock_after_badge": 10,
+      "return_trip": true,
+      "purpose": "opens Astralis and its academy/foundry questline"
+    },
+    {
+      "id": "observatory_line",
+      "from": "AstralisPort",
+      "to": "StarfallLanding",
+      "unlock_after_badge": 16,
+      "return_trip": true,
+      "purpose": "opens the observatory coast and Cosmic shard story"
+    }
+  ],
+  "starters": [
+    {
+      "dex": 1,
+      "name": "Fernkit",
+      "type": [
+        "GRASS"
+      ],
+      "role": "steady starter",
+      "design": "small fox-like seedling with broad leaf ears, a curled root tail, and two pale veins on the forehead",
+      "evolutions": [
+        {
+          "dex": 1,
+          "name": "Fernkit",
+          "level": 0
+        },
+        {
+          "dex": 2,
+          "name": "Thornyr",
+          "level": 16
+        },
+        {
+          "dex": 3,
+          "name": "Sylvarch",
+          "level": 36,
+          "secondary_type": "LIGHT"
+        }
+      ]
+    },
+    {
+      "dex": 4,
+      "name": "Brasalyn",
+      "type": [
+        "FIRE"
+      ],
+      "role": "fast attacker",
+      "design": "compact salamander with charcoal plates, a bright throat ember, and three flame-shaped dorsal fins",
+      "evolutions": [
+        {
+          "dex": 4,
+          "name": "Brasalyn",
+          "level": 0
+        },
+        {
+          "dex": 5,
+          "name": "Cindrake",
+          "level": 16
+        },
+        {
+          "dex": 6,
+          "name": "Pyrodrake",
+          "level": 36,
+          "secondary_type": "DRAGON"
+        }
+      ]
+    },
+    {
+      "dex": 7,
+      "name": "Tiderin",
+      "type": [
+        "WATER"
+      ],
+      "role": "defensive starter",
+      "design": "round river-mammal with fin-like whiskers, tidepool markings, and a translucent water collar",
+      "evolutions": [
+        {
+          "dex": 7,
+          "name": "Tiderin",
+          "level": 0
+        },
+        {
+          "dex": 8,
+          "name": "Rillume",
+          "level": 16
+        },
+        {
+          "dex": 9,
+          "name": "Thalassent",
+          "level": 36,
+          "secondary_type": "SOUND"
+        }
+      ]
+    }
+  ],
+  "gyms": [
+    {
+      "number": 1,
+      "badge": "Verdant Badge",
+      "type": "GRASS",
+      "leader": "Hazel",
+      "title": "Garden Keeper",
+      "location": "Verdant Garden",
+      "region": "aurelia",
+      "team_levels": [
+        10,
+        12
+      ],
+      "signature": "Rootsnare",
+      "mechanic": "moving hedge paths"
+    },
+    {
+      "number": 2,
+      "badge": "Canopy Badge",
+      "type": "BUG",
+      "leader": "Ivo",
+      "title": "Trail Entomologist",
+      "location": "Canopy Maze",
+      "region": "aurelia",
+      "team_levels": [
+        14,
+        16
+      ],
+      "signature": "Silk Lock",
+      "mechanic": "switchback forest lanes"
+    },
+    {
+      "number": 3,
+      "badge": "Tidal Badge",
+      "type": "WATER",
+      "leader": "Neris",
+      "title": "Harbor Diver",
+      "location": "Tidal Arena",
+      "region": "aurelia",
+      "team_levels": [
+        18,
+        21
+      ],
+      "signature": "Undertow Pulse",
+      "mechanic": "rising water gates"
+    },
+    {
+      "number": 4,
+      "badge": "Strata Badge",
+      "type": "ROCK",
+      "leader": "Brann",
+      "title": "Quarry Cartographer",
+      "location": "Quarry Labyrinth",
+      "region": "aurelia",
+      "team_levels": [
+        23,
+        26
+      ],
+      "signature": "Faultline",
+      "mechanic": "mine-cart direction puzzles"
+    },
+    {
+      "number": 5,
+      "badge": "Circuit Badge",
+      "type": "ELECTRIC",
+      "leader": "Vexa",
+      "title": "Grid Engineer",
+      "location": "Voltaris Grid",
+      "region": "veyra",
+      "team_levels": [
+        28,
+        31
+      ],
+      "signature": "Arc Relay",
+      "mechanic": "route power through a live grid"
+    },
+    {
+      "number": 6,
+      "badge": "Cinder Badge",
+      "type": "FIRE",
+      "leader": "Rokan",
+      "title": "Forge Master",
+      "location": "Emberfall Forge",
+      "region": "veyra",
+      "team_levels": [
+        33,
+        36
+      ],
+      "signature": "Kiln Burst",
+      "mechanic": "forge valves and heat vents"
+    },
+    {
+      "number": 7,
+      "badge": "Mire Badge",
+      "type": "POISON",
+      "leader": "Sable",
+      "title": "Field Toxicologist",
+      "location": "Mire Laboratory",
+      "region": "veyra",
+      "team_levels": [
+        38,
+        41
+      ],
+      "signature": "Bog Bloom",
+      "mechanic": "safe paths through shifting mist"
+    },
+    {
+      "number": 8,
+      "badge": "Gale Badge",
+      "type": "FLYING",
+      "leader": "Aero",
+      "title": "Cliff Courier",
+      "location": "Gale Tower",
+      "region": "aurelia",
+      "team_levels": [
+        43,
+        46
+      ],
+      "signature": "Crosswind",
+      "mechanic": "air-current lifts and timed gusts"
+    },
+    {
+      "number": 9,
+      "badge": "Ironroot Badge",
+      "type": "FIGHTING",
+      "leader": "Maika",
+      "title": "Dojo Guardian",
+      "location": "Ironroot Dojo",
+      "region": "aurelia",
+      "team_levels": [
+        47,
+        50
+      ],
+      "signature": "Counterstep",
+      "mechanic": "stance and timing trials"
+    },
+    {
+      "number": 10,
+      "badge": "Bedrock Badge",
+      "type": "GROUND",
+      "leader": "Dagan",
+      "title": "Cavern Surveyor",
+      "location": "Deepstone Cavern",
+      "region": "aurelia",
+      "team_levels": [
+        51,
+        54
+      ],
+      "signature": "Seismic Draw",
+      "mechanic": "rotating cave bridges"
+    },
+    {
+      "number": 11,
+      "badge": "Frost Badge",
+      "type": "ICE",
+      "leader": "Eira",
+      "title": "Glacier Rescuer",
+      "location": "Frostcrown Hall",
+      "region": "veyra",
+      "team_levels": [
+        55,
+        58
+      ],
+      "signature": "Whiteout Ring",
+      "mechanic": "sliding ice and wind tunnels"
+    },
+    {
+      "number": 12,
+      "badge": "Insight Badge",
+      "type": "PSYCHIC",
+      "leader": "Dr. Oryn",
+      "title": "Cognition Researcher",
+      "location": "Astral Academy",
+      "region": "astralis",
+      "team_levels": [
+        59,
+        62
+      ],
+      "signature": "Mind Lattice",
+      "mechanic": "mirrored rooms and symbol logic"
+    },
+    {
+      "number": 13,
+      "badge": "Veil Badge",
+      "type": "GHOST",
+      "leader": "Morrow",
+      "title": "Keeper of Hollowveil",
+      "location": "Hollowveil Manor",
+      "region": "aurelia",
+      "team_levels": [
+        63,
+        66
+      ],
+      "signature": "Lantern Wake",
+      "mechanic": "light-and-shadow door reveals"
+    },
+    {
+      "number": 14,
+      "badge": "Nocturne Badge",
+      "type": "DARK",
+      "leader": "Nyx",
+      "title": "Theater Director",
+      "location": "Nocturne Theater",
+      "region": "aurelia",
+      "team_levels": [
+        67,
+        70
+      ],
+      "signature": "Blackout Encore",
+      "mechanic": "spotlight and stage-switch puzzles"
+    },
+    {
+      "number": 15,
+      "badge": "Alloy Badge",
+      "type": "STEEL",
+      "leader": "Tarn",
+      "title": "Foundry Architect",
+      "location": "Foundry Citadel",
+      "region": "astralis",
+      "team_levels": [
+        71,
+        74
+      ],
+      "signature": "Tempered Core",
+      "mechanic": "conveyor and magnetic-lock routes"
+    },
+    {
+      "number": 16,
+      "badge": "Wyrm Badge",
+      "type": "DRAGON",
+      "leader": "Seren",
+      "title": "Wyrmspire Warden",
+      "location": "Wyrmspire",
+      "region": "astralis",
+      "team_levels": [
+        75,
+        78
+      ],
+      "signature": "Skycoil",
+      "mechanic": "multi-floor ascent and dragon murals"
+    },
+    {
+      "number": 17,
+      "badge": "Halo Badge",
+      "type": "LIGHT",
+      "leader": "Aurex",
+      "title": "Sunspire Archivist",
+      "location": "Solspire Temple",
+      "region": "astralis",
+      "team_levels": [
+        79,
+        82
+      ],
+      "signature": "Prism Verdict",
+      "mechanic": "mirror-beam alignment"
+    },
+    {
+      "number": 18,
+      "badge": "Resonance Badge",
+      "type": "SOUND",
+      "leader": "Mirae",
+      "title": "Echo Composer",
+      "location": "Echopeak Amphitheater",
+      "region": "veyra",
+      "team_levels": [
+        82,
+        85
+      ],
+      "signature": "Harmonic Break",
+      "mechanic": "sound-wave rhythm chambers"
+    },
+    {
+      "number": 19,
+      "badge": "Zenith Badge",
+      "type": "COSMIC",
+      "leader": "Cael",
+      "title": "Observatory Astronomer",
+      "location": "Starfall Observatory",
+      "region": "astralis",
+      "team_levels": [
+        86,
+        89
+      ],
+      "signature": "Event Horizon",
+      "mechanic": "constellation and gravity puzzles"
+    },
+    {
+      "number": 20,
+      "badge": "Origin Badge",
+      "type": "NORMAL",
+      "leader": "Vale",
+      "title": "Grandmaster",
+      "location": "Grandmaster Pavilion",
+      "region": "shatter",
+      "team_levels": [
+        90,
+        92
+      ],
+      "signature": "Prime Pattern",
+      "mechanic": "final exam remixes earlier gym puzzle ideas"
+    }
+  ],
+  "postgame": {
+    "elite_four": [
+      {
+        "name": "Morrowind",
+        "specialty": "ICE",
+        "team_level_range": [
+          94,
+          96
+        ]
+      },
+      {
+        "name": "Kestrel",
+        "specialty": "DARK",
+        "team_level_range": [
+          95,
+          97
+        ]
+      },
+      {
+        "name": "Ampere",
+        "specialty": "ELECTRIC",
+        "team_level_range": [
+          96,
+          98
+        ]
+      },
+      {
+        "name": "Oria",
+        "specialty": "COSMIC",
+        "team_level_range": [
+          97,
+          99
+        ]
+      }
+    ],
+    "champion": {
+      "name": "Ilyan",
+      "team_level": 100,
+      "team_style": "balanced mixed-type team featuring one member from each regional shard quest"
+    }
+  },
+  "story": {
+    "antagonist_group": "The Meridian Accord",
+    "premise": "The Accord began as a cross-region disaster-response project, then tried to force the three Shatter Shards into a single stable energy source. The experiment now distorts habitats, move behavior, and the ferry routes around the crater.",
+    "acts": [
+      {
+        "act": 1,
+        "title": "A Small Light",
+        "beats": [
+          "Choose one of three original starters in Lumen Town",
+          "Meet the rival at the first route marker",
+          "Find a damaged survey beacon near Petalwood Grove",
+          "Earn the first four badges and receive the Shellwind ferry pass"
+        ]
+      },
+      {
+        "act": 2,
+        "title": "The Islands Answer",
+        "beats": [
+          "Investigate unstable weather near Emberfall",
+          "Expose the Accord's unsafe field experiment in the Mire Laboratory",
+          "Open the Frostwake and Resonance ferry routes",
+          "Learn that the disturbances are synchronized rather than local"
+        ]
+      },
+      {
+        "act": 3,
+        "title": "A Sky Full of Signals",
+        "beats": [
+          "Travel to Astralis for the academy and foundry research",
+          "Collect Light and Sound records from Solspire and Echopeak",
+          "Discover the Accord's original rescue mission in archived logs",
+          "Unlock the Starfall Observatory line and locate the Cosmic shard"
+        ]
+      },
+      {
+        "act": 4,
+        "title": "The Shatter",
+        "beats": [
+          "Resolve the regional shard trials without destroying the habitats they protect",
+          "Enter the central crater after the nineteenth gym",
+          "Face the Accord director and the rival's final challenge",
+          "Complete the twentieth gym, then challenge the Elite Four and Champion"
+        ]
+      }
+    ]
+  },
+  "roster_production": {
+    "total_species": 329,
+    "starter_species_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "art_assets_required_per_species": [
+      "front battle sprite",
+      "back battle sprite",
+      "footprint/icon",
+      "palette",
+      "cry",
+      "Pokédex entry",
+      "base stats",
+      "types",
+      "learnset",
+      "evolution data",
+      "habitat/encounter data"
+    ],
+    "content_rule": "Every species must have a distinct silhouette and authored morphology; procedural name variants or palette swaps do not count as new species.",
+    "release_gate": "Do not call the roster complete until all 329 species have unique art, data, cries, encounters, and caught/seen/save/load checks."
+  }
+}
