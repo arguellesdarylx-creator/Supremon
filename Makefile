@@ -15,11 +15,11 @@ DATA := data
 INCLUDES := include
 LIBGBA := $(DEVKITPRO)/libgba
 ARCH := -mthumb -mthumb-interwork
-# Use recursive expansion so the INCLUDE value exported by the parent make
-# is still applied when this Makefile is re-read from the build/ directory.
-CFLAGS = -g -Wall -O2 $(ARCH) $(INCLUDE)
+# The devkitARM compiler driver must perform linking, not the host system ld.
+CFLAGS = -g -Wall -O2 -mcpu=arm7tdmi -mtune=arm7tdmi $(ARCH) $(INCLUDE)
 CXXFLAGS = $(CFLAGS) -fno-rtti -fno-exceptions
-LDFLAGS := -g $(ARCH) -Wl,-Map,$(notdir $*).map
+# Recursive assignment keeps the target filename available for the map name.
+LDFLAGS = -g $(ARCH) -Wl,-Map,$(notdir $@).map
 LIBS := -lgba
 LIBDIRS :=
 
@@ -28,7 +28,14 @@ export OUTPUT := $(CURDIR)/$(TARGET)
 export VPATH := $(foreach dir,$(SOURCES) $(DATA),$(CURDIR)/$(dir))
 export DEPSDIR := $(CURDIR)/$(BUILD)
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-OFILES := $(CFILES:.c=.o)
+CPPFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
+OFILES := $(CPPFILES:.cpp=.o) $(CFILES:.c=.o)
+# Select the GCC driver for linking, as in the official devkitPro GBA template.
+ifneq ($(strip $(CPPFILES)),)
+export LD := $(CXX)
+else
+export LD := $(CC)
+endif
 export OFILES := $(OFILES)
 export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(LIBGBA)/include
 export LIBPATHS := -L$(LIBGBA)/lib
