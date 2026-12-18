@@ -123,7 +123,7 @@ static void player(int x, int y, int step) {
         for (sx = 0; sx < TRAINER_W; ++sx) {
             unsigned char index = trainerPixels[sy][sx];
             if (index != 0)
-                putPixel(x - TRAINER_W/2 + sx, y - 10 + sy, trainerPalette[index]);
+                putPixel(x - TRAINER_W/2 + sx, y - (TRAINER_H - 14) + sy, trainerPalette[index]);
         }
     }
 }
