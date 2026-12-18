@@ -248,7 +248,7 @@ def apply(root: Path) -> None:
     changes = build_changes(root)
     for path, content in changes.items():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8", newline="\\n")
+        path.write_text(content, encoding="utf-8", newline="\n")
         print(f"patched {path.relative_to(root)}")
     print("Supremon Shellwind ferry loop applied. Compile and emulator-test before calling it playable.")
 
