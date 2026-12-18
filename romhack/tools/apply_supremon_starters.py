@@ -80,7 +80,7 @@ def replace_field(body: str, pattern: str, replacement: str, label: str) -> str:
 def transform_designated_entry(text: str, key: str, body_transform, label: str, key_prefix: str = "SPECIES") -> str:
     key_expr = re.escape(key)
     pattern = re.compile(
-        rf"(?ms)(^[ \t]*\[{key_prefix}_{key_expr}\][ \t]*=[ \t]*\{{\n)(.*?)(^[ \t]*\}},)",
+        rf"(?ms)(^[ \t]*\[{key_prefix}_{key_expr}\][ \t]*=[ \t]*\n?[ \t]*\{{\n)(.*?)(^[ \t]*\}},)",
     )
     matches = list(pattern.finditer(text))
     if len(matches) != 1:
@@ -138,7 +138,7 @@ def transform_pokedex_entries(text: str) -> str:
 
 
 def transform_coordinates(text: str, key: str, label: str) -> str:
-    pattern = re.compile(rf"(?ms)(^[ \t]*\[SPECIES_{key}\][ \t]*=[ \t]*\{{\n)(.*?)(^[ \t]*\}},)")
+    pattern = re.compile(rf"(?ms)(^[ \t]*\[SPECIES_{key}\][ \t]*=[ \t]*\n?[ \t]*\{{\n)(.*?)(^[ \t]*\}},)")
     matches = list(pattern.finditer(text))
     if len(matches) != 1:
         raise ValueError(f"{label}/{key}: expected one coordinates entry; found {len(matches)}")
