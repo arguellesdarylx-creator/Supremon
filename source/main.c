@@ -270,9 +270,9 @@ static void npc(int x, int y, u16 coat, int hair) {
     rect(x-4,y-6,8,3,hair?RGB5(6,5,8):RGB5(18,12,6));
     putPixel(x-1,y-1,RGB5(2,3,4)); putPixel(x+2,y-1,RGB5(2,3,4));
     rect(x-4,y+2,8,7,coat);
-    rect(x-5,y+3,2,6,RGB5(24,17,12));
-    rect(x+4,y+3,2,6,RGB5(24,17,12));
-    rect(x-3,y+9,2,4,RGB5(4,5,8)); rect(x+1,y+9,2,4,RGB5(4,5,8));
+    rect(x-5,y+3-step,2,6,RGB5(24,17,12));
+    rect(x+4,y+3+step,2,6,RGB5(24,17,12));
+    rect(x-3-step,y+9,2,4,RGB5(4,5,8)); rect(x+1+step,y+9,2,4,RGB5(4,5,8));
 }
 static void tallGrass(int x, int y, int w, int h, int tint) {
     int xx;
@@ -462,10 +462,16 @@ static void drawWorld(int id, int x, int y, int frame) {
         int sx;
         for (sx=0;sx<TRAINER_W;sx++) {
             unsigned char p=trainerPixels[i][sx];
-            if (p) putPixel(x-TRAINER_W/2+sx, y-(TRAINER_H-14)+i, trainerPalette[p]);
+            if (p) {
+                int dx=sx, dy=i;
+                if (frame && i>=TRAINER_H-9 && i<TRAINER_H-3) {
+                    dy += (i&1) ? 1 : -1;
+                    if (sx<TRAINER_W/2) dx--; else if (sx>TRAINER_W/2) dx++;
+                }
+                putPixel(x-TRAINER_W/2+dx, y-(TRAINER_H-14)+dy, trainerPalette[p]);
+            }
         }
     }
-    (void)frame;
 }
 static void playerMarker(int x, int y, u16 c) {
     triangle(x,y-5,x-4,y+2,x+4,y+2,c);
@@ -724,7 +730,7 @@ static int inGrass(int id,int x,int y) {
         x>=42 && x<=80 && y>=105 && y<=127) return 1;
     return 0;
 }
-static int blocked(int id,int x,int y) {
+static int blockedPoint(int id,int x,int y) {
     if (x<4 || x>W-5 || y<4 || y>H-5) return 1;
     if (id==MAP_LUMEN_TOWN) {
         if (x>13&&x<70&&y>22&&y<55) return 1;
@@ -732,6 +738,9 @@ static int blocked(int id,int x,int y) {
         if (x>13&&x<70&&y>113&&y<151) return 1;
         if (x>151&&x<208&&y>113&&y<151) return 1;
         if (x>189&&x<216&&y>61&&y<78) return 1;
+        if (x>75&&x<94&&y>45&&y<56) return 1;
+        if (x>=83&&x<=99&&y>=91&&y<=108) return 1;
+        if (x>=135&&x<=151&&y>=91&&y<=108) return 1;
     }
     if (id==MAP_PEBBLEBROOK_VILLAGE) {
         if (x>13&&x<68&&y>25&&y<53) return 1;
@@ -741,11 +750,24 @@ static int blocked(int id,int x,int y) {
         if (x>12&&x<66&&y>22&&y<52) return 1;
         if (x>171&&x<224&&y>22&&y<52) return 1;
     }
-    /* Do not walk straight through the set-piece pools or the cave mouth. */
+    if (id!=MAP_LUMEN_TOWN && id!=MAP_HIGHVALE_CITY && id!=MAP_PEBBLEBROOK_VILLAGE) {
+        if ((id%3!=0 && x>=7&&x<=16&&y>=13&&y<=27) ||
+            (id%4!=1 && x>=204&&x<=214&&y>=15&&y<=29) ||
+            (id%3==1 && x>=12&&x<=22&&y>=108&&y<=122) ||
+            (id%4==2 && x>=205&&x<=216&&y>=107&&y<=122)) return 1;
+    }
     if (id==MAP_CRYSTAL_LAKE && x>132&&x<216&&y>16&&y<60) return 1;
     if (id==MAP_FERNROOT_VALE && x>39&&x<91&&y>17&&y<53) return 1;
     if (id==MAP_MAGMA_CAVES && x>145&&x<210&&y>15&&y<67) return 1;
+    if (id==MAP_ROUTE1_MEADOWPATH && x>=166&&x<=182&&y>=90&&y<=107) return 1;
+    if (id!=MAP_LUMEN_TOWN && id!=MAP_HIGHVALE_CITY && id!=MAP_PEBBLEBROOK_VILLAGE &&
+        id%4==1 && x>=70&&x<=86&&y>=90&&y<=107) return 1;
     return 0;
+}
+static int blocked(int id,int x,int y) {
+    /* Four-corner feet hitbox, wider than a point check. */
+    return blockedPoint(id,x-4,y+5) || blockedPoint(id,x+4,y+5) ||
+           blockedPoint(id,x-4,y+10) || blockedPoint(id,x+4,y+10);
 }
 static int transition(int *x,int *y) {
     int next=-1, changed=0;
@@ -826,7 +848,10 @@ int main(void) {
                 if (keys & KEY_UP) ny--;
                 if (keys & KEY_DOWN) ny++;
                 if (transition(&nx,&ny)) { px=nx; py=ny; moved=1; }
-                else if (!blocked(mapId,nx,ny)) { px=nx; py=ny; moved=(nx!=px||ny!=py); }
+                else {
+                    if (!blocked(mapId,nx,py)) { moved = moved || (nx!=px); px=nx; }
+                    if (!blocked(mapId,px,ny)) { moved = moved || (ny!=py); py=ny; }
+                }
                 if (moved) {
                     if (++tick>=7) { tick=0; walkFrame^=1; }
                     if (inGrass(mapId,px,py)) {
