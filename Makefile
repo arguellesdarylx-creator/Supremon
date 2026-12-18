@@ -1,35 +1,44 @@
 #---------------------------------------------------------------------------------
-# Supremon GBA homebrew Makefile (devkitARM/devkitPro)
+# Supremon GBA homebrew Makefile, based on the standard devkitPro GBA layout.
 #---------------------------------------------------------------------------------
 .SUFFIXES:
 ifeq ($(strip $(DEVKITARM)),)
 $(error "Please set DEVKITARM in your environment. Install devkitPro/devkitARM.")
 endif
+
 include $(DEVKITARM)/gba_rules
 
 TARGET := supremon
 BUILD := build
 SOURCES := source
+DATA := data
 INCLUDES := include
+ARCH := -mthumb -mthumb-interwork
+CFLAGS := -g -Wall -O2 $(ARCH)
+CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
+LDFLAGS := -g $(ARCH) -Wl,-Map,$(notdir $*).map
+LIBS :=
+LIBDIRS :=
+
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+export OUTPUT := $(CURDIR)/$(TARGET)
+export VPATH := $(foreach dir,$(SOURCES) $(DATA),$(CURDIR)/$(dir))
+export DEPSDIR := $(CURDIR)/$(BUILD)
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 OFILES := $(CFILES:.c=.o)
-OFILES := $(addprefix $(BUILD)/,$(OFILES))
-CFLAGS := -g -Wall -O2 -mthumb -mthumb-interwork
-LDFLAGS :=
-
+export OFILES := $(OFILES)
+export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(LIBGBA)/include
 .PHONY: all clean
-all: $(TARGET).gba
-
-$(TARGET).gba: $(TARGET).elf
-	$(OBJCOPY) -O binary $< $@
-	$(GBAFIX) $@ -tSUPREMON
-
-$(TARGET).elf: $(OFILES)
-	$(CC) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
-
-$(BUILD)/%.o: $(SOURCES)/%.c
-	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
-
+all: $(BUILD)
+$(BUILD):
+	@mkdir -p $@
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 clean:
-	rm -rf $(BUILD) $(TARGET).elf $(TARGET).gba
+	@echo clean ...
+	@rm -fr $(BUILD) $(TARGET).elf $(TARGET).gba
+else
+DEPENDS := $(OFILES:.o=.d)
+$(OUTPUT).gba: $(OUTPUT).elf
+$(OUTPUT).elf: $(OFILES)
+-include $(DEPENDS)
+endif
