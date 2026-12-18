@@ -63,14 +63,19 @@ jobs:
         run: python3 romhack/tools/apply_supremon_ferries.py "$RUNNER_TEMP/pokefirered"
       - name: Download private FireRed USA v1.0 base ROM
         env:
-          SUPREMON_BASEROM_URL: ${{ secrets.SUPREMON_BASEROM_URL }}
+          SUPREMON_BASEROM_TOKEN: ${{ secrets.SUPREMON_BASEROM_TOKEN }}
         run: |
           set -euo pipefail
-          if [ -z "${SUPREMON_BASEROM_URL:-}" ]; then
-            echo "::error::Missing repository Actions secret SUPREMON_BASEROM_URL. Add a private, temporary download URL for your legally obtained FireRed USA v1.0 (BPRE) ROM in Settings > Secrets and variables > Actions. GitHub secrets are too small for a 16 MiB base ROM, so do not use base64 content here. Never commit the ROM to the repository."
+          if [ -z "${SUPREMON_BASEROM_TOKEN:-}" ]; then
+            echo "::error::Missing SUPREMON_BASEROM_TOKEN. Add a fine-grained GitHub token with Contents: Read-only access to the private supremon-base-rom repository."
             exit 1
           fi
-          curl --fail --location --silent --show-error "$SUPREMON_BASEROM_URL" --output "$RUNNER_TEMP/pokefirered/baserom.gba"
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer $SUPREMON_BASEROM_TOKEN" \
+            --header "Accept: application/vnd.github.raw" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/arguellesdarylx-creator/supremon-base-rom/contents/Pokemon%20-%20FireRed%20Version%20%28USA%29.gba?ref=main" \
+            --output "$RUNNER_TEMP/pokefirered/baserom.gba"
           test "$(stat -c%s "$RUNNER_TEMP/pokefirered/baserom.gba")" -eq 16777216
       - name: Build patched FireRed ROM
         working-directory: ${{ runner.temp }}/pokefirered
