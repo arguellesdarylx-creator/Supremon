@@ -781,7 +781,7 @@ static void drawDex(void) {
     if (ownedCount<10) drawText(38,21,(ownedCount==0)?"0":(ownedCount==1)?"1":(ownedCount==2)?"2":(ownedCount==3)?"3":(ownedCount==4)?"4":(ownedCount==5)?"5":(ownedCount==6)?"6":(ownedCount==7)?"7":(ownedCount==8)?"8":"9",RGB5(31,27,13));
     else drawText(38,21,"10+",RGB5(31,27,13));
     drawBattleCreature(dexIndex,121,72);
-    drawText(12,111,supremonSpecies[dexIndex].name,RGB5(31,31,27));
+    drawText(12,111,speciesAt(dexIndex)->name,RGB5(31,31,27));
     drawText(12,122,owned[dexIndex]?"REGISTERED":"NOT REGISTERED",owned[dexIndex]?RGB5(11,29,13):RGB5(25,18,12));
     drawText(12,139,"LEFT RIGHT B BACK",RGB5(24,27,24));
 }
