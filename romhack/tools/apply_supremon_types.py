@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Apply the first Supremon 20-type engine slice to a clean pret/pokefirered checkout."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+NEW_TYPES = ("LIGHT", "SOUND", "COSMIC")
+EXPECTED_TYPE_COUNT = 21  # 20 playable types plus FireRed's reserved TYPE_MYSTERY slot
+OLD_TABLE_SIZE = 336
+NEW_TABLE_SIZE = 402  # 22 new matchup triples = 66 additional bytes
+
+
+def load_spec() -> dict:
+    return json.loads((Path(__file__).resolve().parents[1] / "data" / "type_system.json").read_text(encoding="utf-8"))
+
+
+def replace_exactly_once(text: str, old: str, new: str, label: str) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise ValueError(f"{label}: expected exactly one source anchor, found {count}; no files have been written")
+    return text.replace(old, new, 1)
+
+
+def render_engine_entries(spec: dict) -> str:
+    macro = {2: "TYPE_MUL_SUPER_EFFECTIVE", 0.5: "TYPE_MUL_NOT_EFFECTIVE", 0: "TYPE_MUL_NO_EFFECT"}
+    lines: List[str] = []
+    for entry in spec["new_type_interactions"]:
+        mult = entry["multiplier"]
+        if mult not in macro:
+            raise ValueError(f"Unsupported effectiveness multiplier: {mult!r}")
+        lines.append(f'    TYPE_{entry["attacking"]}, TYPE_{entry["defending"]}, {macro[mult]},')
+    return "\n".join(lines)
+
+
+def build_changes(root: Path, spec: dict) -> Dict[Path, str]:
+    paths = {
+        "constants": root / "include/constants/pokemon.h",
+        "battle": root / "src/battle_main.c",
+        "battle_header": root / "include/battle_main.h",
+        "battle_messages": root / "src/battle_message.c",
+        "union_room": root / "src/data/union_room.h",
+    }
+    missing = [str(p) for p in paths.values() if not p.is_file()]
+    if missing:
+        raise ValueError("Not a recognisable pret/pokefirered checkout. Missing: " + ", ".join(missing))
+
+    originals = {key: path.read_text(encoding="utf-8") for key, path in paths.items()}
+    if "TYPE_LIGHT" in originals["constants"]:
+        raise ValueError("TYPE_LIGHT already exists. This checkout looks patched or custom; inspect it instead of applying a blind second patch.")
+    if "#define NUMBER_OF_MON_TYPES 18" not in originals["constants"]:
+        raise ValueError("Expected the unmodified FireRed NUMBER_OF_MON_TYPES 18 definition.")
+
+    changed: Dict[str, str] = {}
+    changed["constants"] = replace_exactly_once(
+        originals["constants"],
+        "#define TYPE_DARK           17\n#define NUMBER_OF_MON_TYPES 18",
+        "#define TYPE_DARK           17\n#define TYPE_LIGHT          18\n#define TYPE_SOUND          19\n#define TYPE_COSMIC         20\n#define NUMBER_OF_MON_TYPES 21",
+        "include/constants/pokemon.h type IDs",
+    )
+
+    matchup_entries = render_engine_entries(spec)
+    sentinel = "    TYPE_ENDTABLE, TYPE_ENDTABLE, TYPE_MUL_NO_EFFECT\n};"
+    battle = replace_exactly_once(
+        originals["battle"],
+        f"const u8 gTypeEffectiveness[{OLD_TABLE_SIZE}] =",
+        f"const u8 gTypeEffectiveness[{NEW_TABLE_SIZE}] =",
+        "src/battle_main.c effectiveness table size",
+    )
+    battle = replace_exactly_once(
+        battle,
+        sentinel,
+        matchup_entries + "\n" + sentinel,
+        "src/battle_main.c effectiveness table sentinel",
+    )
+    dark_name = '    [TYPE_DARK] = _("DARK"),'
+    battle = replace_exactly_once(
+        battle,
+        dark_name,
+        dark_name + '\n    [TYPE_LIGHT] = _("LIGHT"),\n    [TYPE_SOUND] = _("SOUND"),\n    [TYPE_COSMIC] = _("COSMIC"),',
+        "src/battle_main.c type display names",
+    )
+    changed["battle"] = battle
+
+    changed["battle_header"] = replace_exactly_once(
+        originals["battle_header"],
+        f"extern const u8 gTypeEffectiveness[{OLD_TABLE_SIZE}];",
+        f"extern const u8 gTypeEffectiveness[{NEW_TABLE_SIZE}];",
+        "include/battle_main.h effectiveness declaration",
+    )
+
+    messages = originals["battle_messages"]
+    table_anchor = "static const u8 *const sATypeMove_Table[NUMBER_OF_MON_TYPES] =\n{"
+    phrase_defs = (
+        'static const u8 sText_ALightMove[] = _("a LIGHT move");\n'
+        'static const u8 sText_ASoundMove[] = _("a SOUND move");\n'
+        'static const u8 sText_ACosmicMove[] = _("a COSMIC move");\n\n'
+    )
+    messages = replace_exactly_once(messages, table_anchor, phrase_defs + table_anchor, "src/battle_message.c move-phrase table")
+    dark_phrase = "    [TYPE_DARK]     = gText_ADarkMove\n};"
+    messages = replace_exactly_once(
+        messages,
+        dark_phrase,
+        "    [TYPE_DARK]     = gText_ADarkMove,\n"
+        "    [TYPE_LIGHT]    = sText_ALightMove,\n"
+        "    [TYPE_SOUND]    = sText_ASoundMove,\n"
+        "    [TYPE_COSMIC]   = sText_ACosmicMove\n};",
+        "src/battle_message.c type move phrases",
+    )
+    changed["battle_messages"] = messages
+
+    exit_line = "    { gText_UR_Exit,             NUMBER_OF_MON_TYPES }"
+    added_picker_types = (
+        "    { gTypeNames[TYPE_LIGHT],   TYPE_LIGHT          },\n"
+        "    { gTypeNames[TYPE_SOUND],   TYPE_SOUND          },\n"
+        "    { gTypeNames[TYPE_COSMIC],  TYPE_COSMIC         },\n"
+    )
+    changed["union_room"] = replace_exactly_once(
+        originals["union_room"],
+        exit_line,
+        added_picker_types + exit_line,
+        "src/data/union_room.h type picker",
+    )
+
+    # Validate all targets before writing any file.
+    if len(spec["new_type_interactions"]) != NEW_TABLE_SIZE // 3 - OLD_TABLE_SIZE // 3:
+        raise ValueError("The matchup table size does not match the declared engine array size.")
+    new_paths = {paths[key]: content for key, content in changed.items()}
+    return new_paths
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("decomp_checkout", type=Path, help="path to a clean pret/pokefirered checkout")
+    args = parser.parse_args()
+    root = args.decomp_checkout.resolve()
+    spec = load_spec()
+    try:
+        changes = build_changes(root, spec)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"Supremon type patch aborted: {exc}", file=sys.stderr)
+        return 2
+
+    # All checks are complete. Only now do writes begin.
+    for path, content in changes.items():
+        path.write_text(content, encoding="utf-8", newline="\n")
+        print(f"patched {path.relative_to(root)}")
+    print("Supremon type slice applied. Run pret's build and emulator tests before treating it as playable.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
