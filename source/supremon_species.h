@@ -126,7 +126,7 @@ static const SupremonSpecies *speciesAt(int idx) {
         generatedSpeciesName[pos++]=speciesNameRoots[root][k];
     for (k=0; speciesNameEnds[ending][k] && pos<18; ++k)
         generatedSpeciesName[pos++]=speciesNameEnds[ending][k];
-    generatedSpeciesName[pos]='\\0';
+    generatedSpeciesName[pos]='\0';
     generatedSpecies.name=generatedSpeciesName;
     generatedSpecies.element=(unsigned char)(idx%8);
     generatedSpecies.body=(unsigned char)(n%16);
