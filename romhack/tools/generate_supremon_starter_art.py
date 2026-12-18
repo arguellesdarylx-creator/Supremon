@@ -397,8 +397,7 @@ def draw_custom_type_icons(target_root: Path):
     # The native sheet stores small type badges as 32x12 regions in a 128px-wide tile sheet.
     # Offset 0x00 contains the caught icon, so use the unused slots at 0x04, 0x08 and 0x0C.
     with Image.open(image_path) as src:
-        original_mode = src.mode
-        image = src.convert("RGB")
+        image = src.convert("RGBA")
         if image.width != 128 or image.height < 128:
             raise ValueError(f"Unexpected menu_info.png size {image.size}; expected 128x128 or taller.")
     d = ImageDraw.Draw(image)
