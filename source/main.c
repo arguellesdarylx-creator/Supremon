@@ -450,7 +450,6 @@ static void drawWorld(int id, int x, int y, int frame) {
         id%4==1) npc(78,98,RGB5(23,12,18),1);
     if (id==MAP_ROUTE1_MEADOWPATH) npc(174,98,RGB5(8,18,21),0);
     /* Keep the traveler on top of grass, signs and scenery. */
-    player:
     for (i=0;i<TRAINER_H;i++) {
         int sx;
         for (sx=0;sx<TRAINER_W;sx++) {
@@ -486,7 +485,7 @@ static void drawBattleCreature(int idx, int cx, int cy) {
     int body, size, cX, cY, x, k;
     u16 base, shade, light, outline=RGB5(2,3,5);
     if (idx<0 || idx>=SUPREMON_SPECIES_COUNT) idx=0;
-    s=&supremonSpecies[idx]; body=s->body; size=11+s->scale*2;
+    s=speciesAt(idx); body=s->body; size=9+s->scale*2+(s->variant%3);
     cX=cx; cY=cy; base=typeColor[s->element]; shade=typeShade[s->element]; light=typeLight[s->element];
     ellipse(cx,cy+27,22+s->scale*2,4,RGB5(4,8,8));
     /* Appendages and limbs are drawn first, so each creature has a readable silhouette. */
@@ -644,6 +643,11 @@ static void drawBattleCreature(int idx, int cx, int cy) {
     }
     /* Eyes, belly plate and pattern keep same-body species individually readable. */
     ellipse(cx+7,cy-3,2,2,outline); putPixel(cx+7,cy-3,RGB5(31,31,26));
+    if (s->variant) {
+        if ((s->variant%3)==0) triangle(cx-5,cy+2,cx,cy-5,cx+5,cy+2,light);
+        else if ((s->variant%3)==1) { putPixel(cx-8,cy+4,light); putPixel(cx-10,cy+7,light); }
+        else line(cx-4,cy+13,cx+4,cy+13,shade);
+    }
     if (s->pattern==0) {
         ellipse(cx+1,cy+6,4,3,light);
     } else if (s->pattern==1) {
@@ -669,7 +673,7 @@ static void battleBackground(void) {
     }
 }
 static void drawBattle(void) {
-    const SupremonSpecies *s=&supremonSpecies[wildSpecies];
+    const SupremonSpecies *s=speciesAt(wildSpecies);
     battleBackground();
     rect(5,5,230,18,RGB5(3,7,9)); rect(6,6,228,16,RGB5(10,16,17));
     drawText(11,11,"WILD",RGB5(31,31,27));
@@ -766,7 +770,7 @@ static void drawStarterScreen(void) {
     drawText(66,16,"CHOOSE A PARTNER",RGB5(31,31,26));
     drawBattleCreature(picks[starterPick],120,67);
     drawText(18,108,"LEFT RIGHT TO CHOOSE",RGB5(24,27,24));
-    drawText(20,120,supremonSpecies[picks[starterPick]].name,RGB5(31,31,27));
+    drawText(20,120,speciesAt(picks[starterPick])->name,RGB5(31,31,27));
     drawText(20,133,"A CONFIRM B BACK",RGB5(24,27,24));
 }
 static void drawDex(void) {
@@ -821,7 +825,9 @@ int main(void) {
                             grassSteps=0;
                             if ((randomNext()%100)<24) {
                                 int slot=(int)(randomNext()%8);
-                                wildSpecies=encounterPools[worldMaps[mapId].habitat][slot];
+                                if (mapId!=MAP_LUMEN_TOWN && mapId!=MAP_ROUTE1_MEADOWPATH && (randomNext()%100)<42)
+                                    wildSpecies=64+(int)(randomNext()%265);
+                                else wildSpecies=encounterPools[worldMaps[mapId].habitat][slot];
                                 battleState=0; gameMode=MODE_BATTLE;
                             }
                         }
