@@ -11,7 +11,7 @@ static void rect(int x, int y, int w, int h, u16 c) {
             if (xx >= 0 && xx < W && yy >= 0 && yy < H)
                 MODE3_FB[yy][xx] = c;
 }
-static void px(int x, int y, u16 c) {
+static void putPixel(int x, int y, u16 c) {
     if (x >= 0 && x < W && y >= 0 && y < H) MODE3_FB[y][x] = c;
 }
 static void line(int x0, int y0, int x1, int y1, u16 c) {
@@ -19,7 +19,7 @@ static void line(int x0, int y0, int x1, int y1, u16 c) {
     int dy = y1 > y0 ? y0-y1 : y1-y0, sy = y0 < y1 ? 1 : -1;
     int err = dx + dy;
     for (;;) {
-        px(x0, y0, c);
+        putPixel(x0, y0, c);
         if (x0 == x1 && y0 == y1) break;
         { int e2 = 2 * err;
           if (e2 >= dy) { err += dy; x0 += sx; }
@@ -33,7 +33,7 @@ static void grassTile(int tx, int ty, int variant) {
     u16 base = variant ? RGB5(11,23,8) : RGB5(12,25,9);
     rect(x, y, TILE, TILE, base);
     for (i = 0; i < 4; ++i) {
-        px(x + ((tx*3 + ty*5 + i*3) & 7),
+        putPixel(x + ((tx*3 + ty*5 + i*3) & 7),
            y + ((tx*7 + ty*2 + i*5) & 7),
            (i & 1) ? RGB5(16,28,10) : RGB5(7,20,6));
     }
@@ -45,17 +45,17 @@ static void ground(void) {
             grassTile(tx, ty, (tx + ty) & 1);
     /* flower patches */
     for (tx = 10; tx < 29; tx += 5) {
-        px(tx*TILE+2, 13*TILE+2, RGB5(31,12,20));
-        px(tx*TILE+3, 13*TILE+3, RGB5(31,28,13));
-        px(tx*TILE+5, 14*TILE+5, RGB5(31,28,13));
+        putPixel(tx*TILE+2, 13*TILE+2, RGB5(31,12,20));
+        putPixel(tx*TILE+3, 13*TILE+3, RGB5(31,28,13));
+        putPixel(tx*TILE+5, 14*TILE+5, RGB5(31,28,13));
     }
 }
 static void path(int x, int y, int w, int h) {
     rect(x, y, w, h, RGB5(22,18,11));
     /* warm dirt flecks */
     { int i; for (i=0; i<w; i+=13) {
-        px(x+i+3, y+4+(i%7), RGB5(26,22,14));
-        if (h > 10) px(x+i+8, y+h-5-(i%5), RGB5(17,14,9));
+        putPixel(x+i+3, y+4+(i%7), RGB5(26,22,14));
+        if (h > 10) putPixel(x+i+8, y+h-5-(i%5), RGB5(17,14,9));
     } }
 }
 static void tree(int x, int y) {
@@ -66,7 +66,7 @@ static void tree(int x, int y) {
     rect(x, y+4, 17, 13, RGB5(3,20,7));
     rect(x+4, y, 12, 13, RGB5(5,25,9));
     rect(x+6, y+3, 4, 5, RGB5(10,29,12));
-    px(x+13,y+8,RGB5(8,28,10)); px(x+2,y+11,RGB5(8,26,9));
+    putPixel(x+13,y+8,RGB5(8,28,10)); putPixel(x+2,y+11,RGB5(8,26,9));
 }
 static void building(int x, int y, int w, int wallH, int roofType) {
     int i;
@@ -79,7 +79,7 @@ static void building(int x, int y, int w, int wallH, int roofType) {
     rect(x, y+2, w, 10, roofType ? RGB5(17,7,8) : RGB5(20,8,7));
     for (i=4; i<w-3; i+=7) {
         line(x+i, y+3, x+i-2, y+10, roofType ? RGB5(24,10,10) : RGB5(26,12,9));
-        px(x+i+1, y+6, RGB5(9,4,6));
+        putPixel(x+i+1, y+6, RGB5(9,4,6));
     }
     /* doorway, threshold, windows */
     rect(x+w/2-4, y+wallH-1, 8, 13, RGB5(12,7,5));
@@ -112,21 +112,21 @@ static void player(int x, int y, int step) {
     rect(x-4,y-5,8,7,RGB5(25,18,12));
     rect(x-5,y-7,10,4,RGB5(5,8,17)); /* cap */
     rect(x-4,y-9,8,3,RGB5(5,8,17));
-    px(x-2,y-2,RGB5(2,3,4)); px(x+2,y-2,RGB5(2,3,4));
+    putPixel(x-2,y-2,RGB5(2,3,4)); putPixel(x+2,y-2,RGB5(2,3,4));
     rect(x-5,y+2,10,7,RGB5(6,13,27));
     rect(x-4,y+3,8,2,RGB5(9,18,31));
     rect(x-7,y+3,2,6,RGB5(25,18,12));
     rect(x+5,y+3,2,6,RGB5(25,18,12));
     rect(x-4,y+9,3,4,RGB5(22,17,12));
     rect(x+1,y+9,3,4,RGB5(22,17,12));
-    if (step) { px(x-3,y+13,RGB5(2,3,5)); px(x+3,y+12,RGB5(2,3,5)); }
-    else { px(x-3,y+12,RGB5(2,3,5)); px(x+3,y+13,RGB5(2,3,5)); }
+    if (step) { putPixel(x-3,y+13,RGB5(2,3,5)); putPixel(x+3,y+12,RGB5(2,3,5)); }
+    else { putPixel(x-3,y+12,RGB5(2,3,5)); putPixel(x+3,y+13,RGB5(2,3,5)); }
 }
 static void npc(int x, int y, int coat) {
     rect(x-4,y+10,9,2,RGB5(6,13,7));
     rect(x-3,y-4,6,6,RGB5(25,18,12));
     rect(x-4,y-6,8,3,RGB5(20,14,7));
-    px(x-1,y-1,RGB5(2,3,4)); px(x+2,y-1,RGB5(2,3,4));
+    putPixel(x-1,y-1,RGB5(2,3,4)); putPixel(x+2,y-1,RGB5(2,3,4));
     rect(x-4,y+2,8,6,coat);
     rect(x-5,y+3,2,5,RGB5(25,18,12));
     rect(x+4,y+3,2,5,RGB5(25,18,12));
@@ -173,10 +173,10 @@ static void drawTown(int px, int py, int frame) {
     sign(53,95,RGB5(10,22,27));
     /* garden stepping stones and flower clusters */
     rect(24,89,3,3,RGB5(25,23,17)); rect(32,89,3,3,RGB5(25,23,17));
-    px(13,91,RGB5(31,10,20)); px(15,94,RGB5(31,27,10));
-    px(68,111,RGB5(31,10,20)); px(71,114,RGB5(31,27,10));
-    px(136,91,RGB5(31,10,20)); px(139,94,RGB5(31,27,10));
-    px(200,112,RGB5(31,10,20)); px(203,115,RGB5(31,27,10));
+    putPixel(13,91,RGB5(31,10,20)); putPixel(15,94,RGB5(31,27,10));
+    putPixel(68,111,RGB5(31,10,20)); putPixel(71,114,RGB5(31,27,10));
+    putPixel(136,91,RGB5(31,10,20)); putPixel(139,94,RGB5(31,27,10));
+    putPixel(200,112,RGB5(31,10,20)); putPixel(203,115,RGB5(31,27,10));
     /* two townsfolk wandering the square */
     npc(91,111,RGB5(25,10,15));
     npc(160,99,RGB5(8,20,12));
