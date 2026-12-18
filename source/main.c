@@ -83,11 +83,15 @@ static void ellipseOutline(int cx, int cy, int rx, int ry, u16 color) {
 }
 static void triangle(int x1, int y1, int x2, int y2, int x3, int y3, u16 color) {
     int miny = y1, maxy = y1, y, x, minx, maxx;
-    if (y2 < miny) miny = y2; if (y3 < miny) miny = y3;
-    if (y2 > maxy) maxy = y2; if (y3 > maxy) maxy = y3;
+    if (y2 < miny) miny = y2;
+    if (y3 < miny) miny = y3;
+    if (y2 > maxy) maxy = y2;
+    if (y3 > maxy) maxy = y3;
     minx = x1; maxx = x1;
-    if (x2 < minx) minx = x2; if (x3 < minx) minx = x3;
-    if (x2 > maxx) maxx = x2; if (x3 > maxx) maxx = x3;
+    if (x2 < minx) minx = x2;
+    if (x3 < minx) minx = x3;
+    if (x2 > maxx) maxx = x2;
+    if (x3 > maxx) maxx = x3;
     for (y = miny; y <= maxy; ++y) {
         for (x = minx; x <= maxx; ++x) {
             int d1 = (x-x1)*(y2-y1) - (y-y1)*(x2-x1);
@@ -271,7 +275,7 @@ static void npc(int x, int y, u16 coat, int hair) {
     rect(x-3,y+9,2,4,RGB5(4,5,8)); rect(x+1,y+9,2,4,RGB5(4,5,8));
 }
 static void tallGrass(int x, int y, int w, int h, int tint) {
-    int xx, yy;
+    int xx;
     u16 base = tint ? RGB5(6,21,7) : RGB5(7,24,8);
     rect(x,y,w,h,base);
     for (xx=x+2;xx<x+w-2;xx+=5) {
@@ -359,7 +363,10 @@ static void landmark(int id) {
         tree(12,12,BIOME_FOREST); tree(42,19,BIOME_FOREST); tree(189,15,BIOME_FOREST);
         tree(200,104,BIOME_FOREST); tree(158,20,BIOME_FOREST);
         rect(157,43,39,9,RGB5(18,11,6)); rect(160,40,35,4,RGB5(22,14,8));
-        for (i=0;i<5;i++) putPixel(161+i*7,38+(i%2)*2,RGB5(27,27,15)); break;
+        for (i=0;i<5;i++) {
+            putPixel(161+i*7,38+(i%2)*2,RGB5(27,27,15));
+        }
+        break;
     case MAP_ROUTE1_MEADOWPATH:
         signboard(40,43,"ROUTE",RGB5(17,24,15));
         for (i=0;i<10;i++) flower(26+i*19,35+(i%3)*8,(i%2)?RGB5(29,13,23):RGB5(31,23,4));
@@ -392,7 +399,8 @@ static void landmark(int id) {
     case MAP_AMBERWAY:
         tree(18,16,BIOME_MEADOW); tree(53,30,BIOME_MEADOW); tree(190,15,BIOME_MEADOW);
         tree(205,109,BIOME_MEADOW); rock(72,39,7,RGB5(20,16,9)); rock(170,38,9,RGB5(22,18,10));
-        for (i=0;i<7;i++) flower(26+i*28,42+(i%3)*7,RGB5(31,17,5)); break;
+        for (i=0;i<7;i++) flower(26+i*28,42+(i%3)*7,RGB5(31,17,5));
+        break;
     case MAP_ASHEN_CRATER:
         ellipse(183,38,37,25,RGB5(10,8,8)); ellipse(183,37,27,17,RGB5(26,11,3));
         ellipse(183,37,18,10,RGB5(31,19,2)); ellipse(183,37,11,5,RGB5(13,8,7));
@@ -471,7 +479,7 @@ static void drawWorldMap(void) {
     for (row=0;row<5;row++) for (col=0;col<5;col++) {
         id=worldGrid[row][col]; x=30+col*cw; y=35+row*ch;
         rect(x,y,cw-2,ch-2,(id==mapId)?RGB5(24,19,8):
-             (worldMaps[id].biome==BIOME_WATER||worldMaps[id].biome==BIOME_COAST)?
+             (worldMaps[id].biome==BIOME_COAST)?
                  RGB5(7,15,22):RGB5(9+(id%4),14+(id%5),10+(id%3)));
         rect(x,y,cw-2,1,RGB5(24,25,21)); rect(x,y,1,ch-2,RGB5(24,25,21));
         drawTextN(x+3,y+5,worldMaps[id].name,RGB5(27,29,25),7);
@@ -532,7 +540,8 @@ static void drawBattleCreature(int idx, int cx, int cy) {
         ellipse(cx,cy+8,17,10,outline); ellipse(cx,cy+7,15,8,base);
         ellipse(cx-1,cy+1,13,10,shade); ellipse(cx-1,cy,11,8,base);
         ellipse(cx+13,cy+1,6,6,outline); ellipse(cx+13,cy,4,4,base);
-        for(k=-1;k<=1;k+=2) rect(cx+k*11-2,cy+12,4,9,shade); break;
+        for(k=-1;k<=1;k+=2) rect(cx+k*11-2,cy+12,4,9,shade);
+        break;
     case 7:
         line(cx,cy+16,cx,cy-3,shade); line(cx-3,cy+13,cx-11,cy+4,shade);
         line(cx+3,cy+12,cx+12,cy+3,shade);
