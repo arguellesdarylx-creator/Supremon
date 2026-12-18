@@ -37,6 +37,29 @@ def render_engine_entries(spec: dict) -> str:
     return "\n".join(lines)
 
 
+SUPREMON_TM_PALETTES = r"""static const u16 sSupremonTypeDiscPalettes[3][16] =
+{
+    { // Light: warm gold and ivory
+        RGB(0, 0, 0), RGB(5, 4, 1), RGB(31, 30, 15), RGB(31, 26, 5),
+        RGB(27, 19, 3), RGB(22, 14, 2), RGB(15, 10, 2), RGB(10, 7, 2),
+        RGB(31, 31, 27), RGB(24, 22, 14), RGB(18, 15, 8), RGB(8, 8, 10),
+        RGB(28, 21, 7), RGB(20, 13, 3), RGB(31, 26, 15), RGB(13, 11, 7),
+    },
+    { // Sound: electric cyan and deep blue
+        RGB(0, 0, 0), RGB(1, 2, 8), RGB(3, 8, 20), RGB(0, 20, 28),
+        RGB(5, 28, 31), RGB(15, 31, 27), RGB(4, 15, 30), RGB(8, 9, 20),
+        RGB(24, 9, 29), RGB(31, 18, 31), RGB(15, 20, 29), RGB(5, 6, 15),
+        RGB(14, 26, 31), RGB(24, 29, 31), RGB(8, 19, 24), RGB(31, 31, 31),
+    },
+    { // Cosmic: nebula violet and star white
+        RGB(0, 0, 0), RGB(2, 1, 8), RGB(8, 4, 20), RGB(13, 7, 29),
+        RGB(22, 12, 31), RGB(31, 22, 28), RGB(26, 10, 22), RGB(18, 5, 31),
+        RGB(10, 11, 24), RGB(5, 6, 17), RGB(12, 17, 31), RGB(23, 19, 31),
+        RGB(31, 31, 31), RGB(11, 28, 31), RGB(20, 25, 31), RGB(25, 14, 31),
+    },
+};
+"""
+
 def build_changes(root: Path, spec: dict) -> Dict[Path, str]:
     paths = {
         "constants": root / "include/constants/pokemon.h",
@@ -44,6 +67,7 @@ def build_changes(root: Path, spec: dict) -> Dict[Path, str]:
         "battle_header": root / "include/battle_main.h",
         "battle_messages": root / "src/battle_message.c",
         "union_room": root / "src/data/union_room.h",
+        "tm_case": root / "src/tm_case.c",
     }
     missing = [str(p) for p in paths.values() if not p.is_file()]
     if missing:
@@ -125,6 +149,28 @@ def build_changes(root: Path, spec: dict) -> Dict[Path, str]:
         added_picker_types + exit_line,
         "src/data/union_room.h type picker",
     )
+
+
+    tm_case = originals["tm_case"]
+    tm_case = replace_exactly_once(
+        tm_case,
+        "    [TYPE_DRAGON]   = 0x100\n};",
+        "    [TYPE_DRAGON]   = 0x100,\n    [TYPE_LIGHT]    = 0x110,\n    [TYPE_SOUND]    = 0x120,\n    [TYPE_COSMIC]   = 0x130\n};",
+        "src/tm_case.c disc palette offsets",
+    )
+    tm_case = replace_exactly_once(
+        tm_case,
+        "static void LoadDiscTypePalettes(void)\n{",
+        SUPREMON_TM_PALETTES + "static void LoadDiscTypePalettes(void)\n{",
+        "src/tm_case.c custom palette definitions",
+    )
+    tm_case = replace_exactly_once(
+        tm_case,
+        "    LZDecompressWram(gTMCaseDiscTypes2_Pal, sTMSpritePaletteBuffer + 0x100); // Decompress the rest (Only 17 total, this is just Dragon type)\n    spritePalette.data = sTMSpritePaletteBuffer + NUM_DISC_COLORS;",
+        "    LZDecompressWram(gTMCaseDiscTypes2_Pal, sTMSpritePaletteBuffer + 0x100); // Decompress the rest (Only 17 total, this is just Dragon type)\n    // Mystery has no disc. The three Supremon palettes fill the final 48 colors.\n    CpuCopy16(sSupremonTypeDiscPalettes, sTMSpritePaletteBuffer + 0x110, sizeof(sSupremonTypeDiscPalettes));\n    spritePalette.data = sTMSpritePaletteBuffer + NUM_DISC_COLORS;",
+        "src/tm_case.c custom palette copy",
+    )
+    changed["tm_case"] = tm_case
 
     # Validate all targets before writing any file.
     if len(spec["new_type_interactions"]) != NEW_TABLE_SIZE // 3 - OLD_TABLE_SIZE // 3:
