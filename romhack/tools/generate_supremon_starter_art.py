@@ -348,6 +348,18 @@ def to_jasc(pal):
         lines.append(f"{color[0]} {color[1]} {color[2]}")
     return "\n".join(lines) + "\n"
 
+def make_icon(front, stage):
+    """Return FireRed's native 32x64 icon sheet (two stacked 32x32 frames)."""
+    first = front.resize((32, 32), Image.Resampling.NEAREST)
+    second = Image.new("RGB", (32, 32), KEY)
+    # A one-pixel bob gives the native two-frame icon animation a small idle motion.
+    second.paste(first.crop((0, 0, 32, 31)), (0, 1))
+    sheet = Image.new("RGB", (32, 64), KEY)
+    sheet.paste(first, (0, 0))
+    sheet.paste(second, (0, 32))
+    return sheet
+
+
 def make_footprint(pal, stage):
     im = Image.new("RGB", (16, 16), KEY)
     d = ImageDraw.Draw(im)
@@ -458,7 +470,7 @@ def generate(target_root: Path):
         back = drawer(stage, True, pal)
         front.save(dest / "front.png", optimize=True)
         back.save(dest / "back.png", optimize=True)
-        front.resize((32, 32), Image.Resampling.NEAREST).save(dest / "icon.png", optimize=True)
+        make_icon(front, stage).save(dest / "icon.png", optimize=True)
         make_footprint(pal, stage).save(dest / "footprint.png", optimize=True)
         (dest / "normal.pal").write_text(to_jasc(pal), encoding="ascii")
         shiny = list(pal[:-1])
@@ -470,7 +482,7 @@ def generate(target_root: Path):
         else:
             shiny = [shiny[0]] + [(min(255, r + 22), min(255, g + 12), min(255, b + 4)) for r,g,b in shiny[1:]]
         (dest / "shiny.pal").write_text(to_jasc(shiny + [KEY]), encoding="ascii")
-        for image_path, expected in ((dest / "front.png", (64,64)), (dest / "back.png", (64,64)), (dest / "icon.png", (32,32)), (dest / "footprint.png", (16,16))):
+        for image_path, expected in ((dest / "front.png", (64,64)), (dest / "back.png", (64,64)), (dest / "icon.png", (32,64)), (dest / "footprint.png", (16,16))):
             with Image.open(image_path) as check:
                 if check.size != expected:
                     raise ValueError(f"{image_path} has unexpected dimensions {check.size}, expected {expected}")
