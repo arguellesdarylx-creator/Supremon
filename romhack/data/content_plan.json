@@ -652,6 +652,16 @@
       "Pinwing",
       "Chirpup"
     ],
-    "current_status": "17 original first-pass species designs have source art generation and rebranded species data wired by the patcher. The route table offers Pebblit, Pinwing, and Chirpup. This is not the complete 329-species roster, and generated art must pass actual GBA compile/emulator review."
+    "current_status": "17 original first-pass species designs and data are wired by patcher. Amberway Route encounter table offers Pebblit, Pinwing and Chirpup. This is not the complete 329-species roster; compile/emulator QA is still pending."
+  },
+  "implementation_status": {
+    "engine_target": "pret/pokefirered; source patch and data transformations only",
+    "type_system": "20-type chart, battle effectiveness, visible type names, move phrases, Union Room picker, menu badge art/descriptors and TM disc palette slots have patch support; not yet compile/emulator verified",
+    "starter_area": "Lumen Town, Research Lab, and Amberway Route are registered using temporary existing FireRed map/layout templates",
+    "species": "17 species have first-pass original art and species data; three early-route species are configured in the wild encounter table; actual in-game catch test pending",
+    "gym_progress": "Gym 1 Verdant Garden is wired into map, script, trainer, party, reward and warp data using a temporary Pewter Gym layout clone",
+    "ferries": "design only; no ferry maps/events connected yet",
+    "full_roster": "329 target; only 17 species in first slice",
+    "rom_build": "not done; clean baserom not available in runtime, and CI is currently source/asset transformation checks rather than a compiled GBA ROM"
   }
 }
