@@ -8,14 +8,19 @@ import apply_supremon_starters as starters
 
 
 class SupremonStarterPatchTests(unittest.TestCase):
-    def test_nine_starter_species_are_complete_and_names_unique(self):
-        self.assertEqual(len(starters.SPECIES), 9)
+    def test_seventeen_starter_and_route_species_are_complete_and_unique(self):
+        self.assertEqual(len(starters.SPECIES), 17)
         names = [item["name"] for item in starters.SPECIES.values()]
-        self.assertEqual(len(set(names)), 9)
+        self.assertEqual(len(set(names)), 17)
         self.assertEqual(
-            names,
+            names[:9],
             ["FERNKIT", "THORNYR", "SYLVARCH", "BRASALYN", "CINDRAKE",
              "PYRODRAKE", "TIDERIN", "RILLUME", "THALASSENT"],
+        )
+        self.assertEqual(
+            names[9:],
+            ["PEBBLIT", "GRITUSK", "PINWING", "GUSTERN", "GALEHART",
+             "CHIRPUP", "CRESCOON", "HARMONWING"],
         )
 
     def test_species_info_stats_types_and_body_colors_transform(self):
@@ -87,8 +92,6 @@ class SupremonStarterPatchTests(unittest.TestCase):
             '    setvar PLAYER_STARTER_SPECIES, SPECIES_BULBASAUR\n'
         )
         transformed = starters.replace_text_literals(source)
-        self.assertIn('".string', transformed) if False else None
-        self.assertIn('".string', source) if False else None
         self.assertIn('setvar PLAYER_STARTER_SPECIES, SPECIES_BULBASAUR', transformed)
         self.assertIn("FERNKIT", transformed)
         self.assertIn("ARIA", transformed)
