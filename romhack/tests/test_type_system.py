@@ -116,6 +116,12 @@ class SupremonTypeSystemTests(unittest.TestCase):
                 "    { gText_UR_Exit,             NUMBER_OF_MON_TYPES }\n"
                 "};\n"
             ),
+            "src/list_menu.c": (
+                "static const struct MoveMenuInfoIcon sMenuInfoIcons[] =\n"
+                "{\n"
+                "    [TYPE_DARK + 1]     = { 32, 12, 0x8C },\n"
+                "};\n"
+            ),
             "src/tm_case.c": (
                 "static const u16 sTMSpritePaletteOffsetByType[NUMBER_OF_MON_TYPES] = {\n"
                 "    [TYPE_DARK]     = 0x0f0,\n"
@@ -151,6 +157,10 @@ class SupremonTypeSystemTests(unittest.TestCase):
             self.assertIn("extern const u8 gTypeEffectiveness[402];", changes[root / "include/battle_main.h"])
             self.assertIn("sText_ALightMove", changes[root / "src/battle_message.c"])
             self.assertIn("TYPE_COSMIC", changes[root / "src/data/union_room.h"])
+            list_menu = changes[root / "src/list_menu.c"]
+            self.assertIn("[TYPE_LIGHT + 1]    = { 32, 12, 0x04 }", list_menu)
+            self.assertIn("[TYPE_SOUND + 1]    = { 32, 12, 0x08 }", list_menu)
+            self.assertIn("[TYPE_COSMIC + 1]   = { 32, 12, 0x0C }", list_menu)
             tm_case = changes[root / "src/tm_case.c"]
             self.assertIn("[TYPE_LIGHT]    = 0x110", tm_case)
             self.assertIn("[TYPE_SOUND]    = 0x120", tm_case)
