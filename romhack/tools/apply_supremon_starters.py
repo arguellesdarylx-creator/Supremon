@@ -259,7 +259,10 @@ def build_changes(root: Path) -> tuple[dict[Path, str], list[tuple[Path, Path]]]
     layouts = json.loads(read("data/layouts/layouts.json"))
     if any(entry.get("id") in {"LAYOUT_LUMEN_TOWN", "LAYOUT_AMBERWAY_ROUTE", "LAYOUT_LUMEN_TOWN_RESEARCH_LAB"} for entry in layouts["layouts"]):
         raise ValueError("One or more Lumen Town layout IDs already exist.")
-    template_map = {entry["id"]: entry for entry in layouts["layouts"]}
+    template_map = {entry["id"]: entry for entry in layouts["layouts"] if isinstance(entry, dict) and "id" in entry}
+    missing_layouts = [layout_id for _, (_, layout_id, _) in layout_sources.items() if layout_id not in template_map]
+    if missing_layouts:
+        raise ValueError("Template layouts not found in data/layouts/layouts.json: " + ", ".join(missing_layouts))
     for new_name, (old_dir, old_id, new_id) in layout_sources.items():
         entry = dict(template_map[old_id])
         entry["id"] = new_id
